@@ -1,0 +1,211 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 12 December 2026 for 0.1.0-candidate from the manuscript (Sections 2 and 14), REVIEW.md and the internal AI-assisted literature review of 12 December 2026. The Evidence Press catalogue (https://evidencepress.org/feed.json, read 12 December 2026) holds no release on mediation sensitivity analysis. It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "Theorem 2: sharp range of the natural treated risk theta under directional caps D, H and outcome cap G with one latent law of U for both randomised arms, in O(K) operations, with at most one corrected mediator level (Lemma 1)",
+   "unit": "statement",
+   "paperLocation": "Claims table; Lemma 1 and Theorem 2, Section 5",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Crossref and publisher pages for every cited reference; arXiv listings through December 2026; internal AI-assisted literature review of the draft, 12 December 2026 (private input, not shipped)",
+     "query": "sharp sensitivity bounds natural direct and indirect effects; bounding factor mediator-outcome confounding; Ding-VanderWeele and Sjölander-Waernbaum bounds; sharpness at given data"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "Crossref, arXiv and textbooks; internal AI-assisted literature review of the draft, 12 December 2026 (private input, not shipped)",
+     "query": "margin compatibility and sharpness of sensitivity bounds (E-value feasible region; marginal sensitivity model quantile balancing); transport and supply-demand feasibility (Gale 1957); partial identification of natural effects"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "https://evidencepress.org/feed.json (read-only, 12 December 2026)",
+     "query": "mediation, mediator, causal, confounding, E-value"
+    }
+   ],
+   "closestPriorWork": "Ding and VanderWeele 2016 (Biometrika) bounds; Sjölander and Waernbaum 2024 (J. Causal Inference) improved bounds and their Section 10 question on tightness at given data",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "answers the published tightness question for this model; the paper states that the prior-art search was targeted, not systematic, and claims no priority beyond the listed statements"
+  },
+  {
+   "claim": "Corollary 3: exact test of when the classical lower bound theta_obs/B(D,G) is sharp; for a binary mediator only on a knife edge",
+   "unit": "statement",
+   "paperLocation": "Corollary 3, Section 5.3",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Crossref and publisher pages for every cited reference; arXiv listings through December 2026; internal AI-assisted literature review of the draft, 12 December 2026 (private input, not shipped)",
+     "query": "sharp sensitivity bounds natural direct and indirect effects; bounding factor mediator-outcome confounding; Ding-VanderWeele and Sjölander-Waernbaum bounds; sharpness at given data"
+    }
+   ],
+   "closestPriorWork": "Ding and VanderWeele 2016 (Biometrika) classical bound; Sjölander 2020 (feasible region and sharpness of the total-effect E-value bounds)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "no priority claim"
+  },
+  {
+   "claim": "Theorem 4, Proposition 5, Theorem 6 and Corollary 7: exact fixed-table range, worst-case bias, sharp prevalence criterion and ratio-only thresholds for the one-event mediational E-value model",
+   "unit": "statement",
+   "paperLocation": "Sections 7-8",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Crossref, arXiv and publisher pages; internal AI-assisted literature review of the draft, 12 December 2026 (private input, not shipped)",
+     "query": "mediational E-value approximation; Smith-VanderWeele eAppendix sufficient conditions; odds-ratio and risk-ratio bounding inequalities (Lee 2011)"
+    }
+   ],
+   "closestPriorWork": "Smith and VanderWeele 2019 (Epidemiology) and its eAppendix (simulation failure rates, sufficient conditions); Lee 2011 (Stat. Med.) odds-ratio inequality for two capped events",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the two-event inequality in Proposition 5 is known (Lee 2011) and is credited; the one-event results are new to the sources inspected"
+  },
+  {
+   "claim": "Theorems 8, 10, 11 and Proposition 9: simultaneous survival limits, dominated-kernel mediators, caps on individual mediator transitions and joint event and transition caps",
+   "unit": "statement",
+   "paperLocation": "Sections 10-12",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Crossref and publisher pages for every cited reference; arXiv listings through December 2026; internal AI-assisted literature review of the draft, 12 December 2026 (private input, not shipped)",
+     "query": "sharp sensitivity bounds natural direct and indirect effects; bounding factor mediator-outcome confounding; Ding-VanderWeele and Sjölander-Waernbaum bounds; sharpness at given data"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "Crossref, arXiv and textbooks; internal AI-assisted literature review of the draft, 12 December 2026 (private input, not shipped)",
+     "query": "margin compatibility and sharpness of sensitivity bounds (E-value feasible region; marginal sensitivity model quantile balancing); transport and supply-demand feasibility (Gale 1957); partial identification of natural effects"
+    }
+   ],
+   "closestPriorWork": "Sjölander and Waernbaum 2024 (survival question); nonparametric bounds of Sjölander 2009, Kaufman, Kaufman and MacLehose 2009, Miles et al. 2017",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "no priority claim"
+  },
+  {
+   "claim": "Method: enforce one latent law of U for both arms by pairing level-wise mass imbalances, with a single forced correction; feasibility by supply-demand cut conditions",
+   "unit": "method",
+   "paperLocation": "Sections 2 and 5 (Construction; Proof of Theorem 2)",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Crossref, arXiv and textbooks; internal AI-assisted literature review of the draft, 12 December 2026 (private input, not shipped)",
+     "query": "margin compatibility and sharpness of sensitivity bounds (E-value feasible region; marginal sensitivity model quantile balancing); transport and supply-demand feasibility (Gale 1957); partial identification of natural effects"
+    }
+   ],
+   "closestPriorWork": "margin-compatibility failures of sensitivity bounds are known for the total-effect E-value (Sjölander 2020) and the marginal sensitivity model (Dorn and Guo 2023); supply-demand theorem of Gale 1957",
+   "verdict": "known-cited",
+   "verdictNote": "the general phenomenon is known and credited in Section 2; novelty is limited to the mediation-specific statements"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "A. Sjölander and I. Waernbaum, Improved sensitivity bounds for mediation under unmeasured mediator-outcome confounding, J. Causal Inference 12 (2024)",
+   "usedFor": "the bounds compared; the tightness question; equation (2), Table 5 counts",
+   "readWhat": "full article text: Theorems 2 and 4, Sections 9-10, Table 5",
+   "evidenceLocator": "https://doi.org/10.1515/jci-2023-0070",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "P. Ding and T. J. VanderWeele, Sharp sensitivity bounds for mediation under unmeasured mediator-outcome confounding, Biometrika 103 (2016)",
+   "usedFor": "model, sensitivity ratios and classical bound",
+   "readWhat": "main text and definitions of the bounding factor",
+   "evidenceLocator": "https://doi.org/10.1093/biomet/asw012",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "L. H. Smith and T. J. VanderWeele, Mediational E-values, Epidemiology 30 (2019)",
+   "usedFor": "definition of the one-event approximation; eAppendix sufficient conditions and failure rates",
+   "readWhat": "main text and eAppendix sections 3-4",
+   "evidenceLocator": "https://doi.org/10.1097/EDE.0000000000001064",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "J. J. M. Rijnhart, M. J. Valente, H. L. Smyth and D. P. MacKinnon, Prevention Science 24 (2023)",
+   "usedFor": "school example counts, design and timing",
+   "readWhat": "open-access full text: Methods and Results (counts 43/308, 40/63, 43/439, 30/54; eight schools, four randomised)",
+   "evidenceLocator": "https://doi.org/10.1007/s11121-021-01308-6",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "A. Sjölander, A note on a sensitivity analysis for unmeasured confounding, and the related E-value, J. Causal Inference 8 (2020)",
+   "usedFor": "closest precedent for non-sharpness from margin incompatibility",
+   "readWhat": "feasible-region results",
+   "evidenceLocator": "https://doi.org/10.1515/jci-2020-0012",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "J. Dorn and K. Guo, Sharp sensitivity analysis for inverse propensity weighting via quantile balancing, JASA 118 (2023)",
+   "usedFor": "precedent for margin-constraint sharpness",
+   "readWhat": "main result and discussion of non-sharpness of earlier bounds",
+   "evidenceLocator": "https://doi.org/10.1080/01621459.2022.2069572",
+   "date": "2026-12-12"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "No sampling error: all empirical statements concern identification at the reported proportions; no cluster inference",
+   "closingQuestion": "Would a cluster bootstrap of the sharp endpoints close this?",
+   "triedOrSearched": "Considered in internal review; only aggregate counts are published, not counts by school",
+   "estimatedCost": "needs school-level data",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "not possible from the published aggregate counts; stated in the abstract and Section 14"
+  },
+  {
+   "limitation": "The common-population premise holds in distribution; four schools per arm and complete cases can break it in the analysed sample",
+   "closingQuestion": "Is there a design-based check of the premise from published counts?",
+   "triedOrSearched": "Reviewed against the source article design (eight schools, listwise deletion)",
+   "estimatedCost": "needs individual or school-level data",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated in Sections 3 and 14; the example is presented as an illustration"
+  },
+  {
+   "limitation": "No guidance on which caps are plausible",
+   "closingQuestion": "Can caps be benchmarked against measured covariates?",
+   "triedOrSearched": "Outside the scope of an identification paper",
+   "estimatedCost": "separate study with covariate data",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated in Section 14"
+  },
+  {
+   "limitation": "Baseline confounding only; no treatment-induced mediator-outcome confounder",
+   "closingQuestion": "Does the construction extend to exposure-induced confounders?",
+   "triedOrSearched": "Not attempted; needs a different model",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated in Sections 2 and 14"
+  },
+  {
+   "limitation": "Comparisons with Sjölander and Waernbaum depend on transcription of their bounds",
+   "closingQuestion": "Do the transcribed bounds coincide with simple terms at the quoted caps?",
+   "triedOrSearched": "independent/check_published.py: for both printed tables at caps 1.1, 1.5 and 2 the transcribed bounds equal the simple Ding-VanderWeele terms",
+   "estimatedCost": "under 1 s",
+   "cheap": true,
+   "decision": "CLOSED"
+  },
+  {
+   "limitation": "Not formalised in a proof assistant; not peer reviewed",
+   "closingQuestion": "Would a Lean formalisation of Theorem 2 be cheap?",
+   "triedOrSearched": "Not attempted",
+   "estimatedCost": "weeks",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated in the status box and Section 14"
+  }
+ ],
+ "extensionScout": {
+  "by": "internal AI-assisted review (applied-practice and adversarial readings)",
+  "date": "2026-12-12",
+  "proposals": [
+   "an exact test of when the classical lower bound is already sharp",
+   "a no-assumption limit check against nonparametric bounds",
+   "a fragility count for the school decision",
+   "an offline calculator for aggregate counts"
+  ],
+  "actions": [
+   "added as Corollary 3 with 3000 exact random tables (independent/ext_rule.py)",
+   "stated in Section 2 (letting D, H, G grow recovers a no-assumption limit)",
+   "added in Section 3 (three outcome labels reverse the direct-effect exclusion)",
+   "shipped as mediation-calculator.html, tested in Node.js with scripted interface events"
+  ]
+ }
+}

@@ -1,0 +1,2 @@
+250 comparisons of endpoint pairs with vertex LP; maximum absolute error 7.771561172376096e-16
+Monotonicity checks passed for both studies over 101 risk values per column.

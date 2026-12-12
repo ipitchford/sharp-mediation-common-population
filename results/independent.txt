@@ -1,0 +1,21 @@
+== independent/ext_rule.py
+knife-edge example sharp: True
+3000 random tables (K=2..6): rule agrees with exact sharp/non-sharp 3000/3000; sharp cases 1825; sufficient-condition cases 1202 all sharp
+school D=G=2: classical 0.1317423819142992 sharp 0.14591013927123622 rule says sharp: False
+== independent/check_published.py
+MPP cap 11/10 upper 0.17712031346255785 simple 0.17712031346255785 True | lower 0.17420480253130477 simple 0.17420480253130477 True
+MPP cap 3/2 upper 0.19761357287144884 simple 0.19761357287144884 True | lower 0.15613911930583613 simple 0.15613911930583613 True
+MPP cap 2 upper 0.23420867895875416 simple 0.23420867895875416 True | lower 0.1317423819142992 simple 0.1317423819142992 True
+LRC cap 11/10 upper 0.9335626515046023 simple 0.9335626515046023 True | lower 0.9181956274616674 simple 0.9181956274616674 True
+LRC cap 3/2 upper 1.0 simple 1.0 True | lower 0.8229753401693463 simple 0.8229753401693463 True
+LRC cap 2 upper 1.0 simple 1.0 True | lower 0.694385443267886 simple 0.694385443267886 True
+== independent/break1.py
+p0 0.22371967654986524 oi 0.17565650921906564 p1 0.14807302231237324
+D=None H=2 G=2 paper [0.134906175,0.212718713] oracle inner [0.134906175,0.212718713] outer [0.134906075,0.212718813] nV=4
+D=2 H=None G=2 paper [0.145910139,0.217379396] oracle inner [0.145910139,0.217379396] outer [0.145910039,0.217379496] nV=4
+D=2 H=2 G=2 paper [0.151140091,0.202809132] oracle inner [0.151140091,0.202809132] outer [0.151139991,0.202809232] nV=4
+D=1.5 H=3 G=1.6 paper [0.162349571,0.192501013] oracle inner [0.162349571,0.192501013] outer [0.162349471,0.192501113] nV=3
+D=None H=None G=2 paper [0.115463199,0.261856998] oracle inner [0.115463199,0.261856998] outer [0.115463099,0.261857098] nV=4
+473/5441+20/159 = 0.21271871268576925
+== independent/break2.py
+160 cases; worst violation of paper bound by oracle (or paper outside outer box) 9.15e-10; 120s

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>How much confounding could erase a mediation effect?</title>
+<style>
+:root{--paper:#f6f5ee;--card:#fffefa;--ink:#183630;--muted:#46625b;--line:#d6ddd4;--accent:#006959;--mint:#d0e9d9;--orange:#a74815;--plum:#743356;--focus:#b15615}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,-apple-system,sans-serif}main{max-width:1180px;margin:auto;padding:26px 28px}header{padding:8px 0 22px;border-top:3px solid var(--ink)}h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.14;letter-spacing:-.024em;margin:10px 0 12px}h1{font-size:clamp(32px,4.5vw,54px);max-width:950px}h2{font-size:28px}p{margin:.55em 0}.eyebrow{font:bold 11px/1.5 system-ui;text-transform:uppercase;letter-spacing:.13em;color:var(--accent);margin:7px 0}.lede{max-width:910px;font-size:17px}.two{display:grid;grid-template-columns: minmax(336px,37fr) minmax(0,63fr);gap:20px;align-items:start}section,aside{background:var(--card);border:1px solid var(--line);padding:22px 24px;margin:0 0 18px;border-radius:8px}section>:first-child,aside>:first-child{margin-top:0}section>:last-child,aside>:last-child{margin-bottom:0}
+label,legend,summary{font-size:14px;font-weight:650}label{display:block;margin:12px 0 6px}input,select,textarea,button{background:white;color:var(--ink);border:1px solid #6b7f78;border-radius:5px;padding:9px 10px;font:inherit;max-width:100%}input[type=text],textarea,select{width:100%}textarea{font:14px/1.65 ui-monospace,Consolas,monospace;resize:vertical;white-space:pre;overflow:auto;display:block}input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;margin:0 7px 0 0;vertical-align:middle}button{cursor:pointer;font-size:14px;font-weight:650}button.primary{color:white;background:var(--accent);border:1px solid var(--accent);width:100%;font-size:16px;margin-top:16px}button:hover{background:var(--mint)}button.primary:hover{background:var(--ink)}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}small,.note{display:block;color:var(--muted);font-size:13px;line-height:1.5}.mini{font-size:14px}input[type=range]{padding:0;display:block;width:100%;accent-color:var(--accent);cursor:pointer}.split{display:grid;gap:9px;grid-template-columns:1fr 1fr 1fr}.split label{margin-top:3px}.split label span{display:block;margin-bottom:5px}fieldset{border:0;padding:0;margin:16px 0 0}hr{border:0;border-bottom:1px solid var(--line);margin:20px 0}summary{cursor:pointer;color:var(--accent)}details{margin:14px 0}.num,table{font-variant-numeric:tabular-nums lining-nums}.range{font-size:clamp(26px,3.3vw,42px);font-family:Georgia,serif;font-variant-numeric:tabular-nums;line-height:1.3;color:var(--accent);margin:4px 0 8px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;text-align:right;border-bottom:1px solid var(--line)}th{font-weight:640}thead th{color:var(--muted);font-size:12px}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}td{white-space:nowrap}tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}.scroll{overflow-x:auto}.included{color:var(--plum);font-weight:650}.excluded{color:var(--accent);font-weight:650}.message{background:#edf3e8;border-radius:5px;padding:10px 14px;margin:14px 0;font-size:14px}.bad{background:#ffe9d6;border-left:4px solid #a14015;color:#7a3210}#plot{margin:12px 9px 6px}.track{height:35px;position:relative;display:flex;align-items:center}.track:before{content:"";position:absolute;height:2px;width:100%;background:#c9d6cd}.bar{height:12px;border-radius:4px;min-width:2px;background:#178273;position:absolute}.tick{position:absolute;width:4px;transform:translateX(-50%);height:30px;background:var(--plum);box-shadow:0 0 0 1px white}.tick.alt{background:var(--orange);height:22px}.tick.obs{background:var(--ink);border:1px solid white;width:11px;height:11px;transform:translateX(-50%) rotate(45deg)}.axis{font-size:12px;display:flex;justify-content:space-between;color:var(--muted)}.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;line-height:1.3;margin:10px 0 14px}.legend b{font-weight:700}.control{color:var(--plum)}.treated{color:var(--orange)}.links a,a{color:var(--accent);text-underline-offset:2px}.foot{color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:24px}.smallcap{font-size:13px;font-weight:550;color:var(--muted)}.guide{max-width:860px}.guide p{font-size:15px}#fraction{overflow-wrap:anywhere;font-size:12px}#fraction code{word-break:break-all}#model{color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+@media(max-width:880px){main{padding:20px 12px}.two{grid-template-columns:1fr;gap:0}section,aside{padding:18px 16px}.split{gap:7px}table{font-size:13px}.foot{flex-wrap:wrap}}@media print{body{background:white;font-size:11pt}main{padding:0}.two{display:block}section,aside{padding:10px;border:0;border-top:1px solid #bbb;break-inside:avoid}button,details:not([open]){display:none}header{padding:0}h1{font-size:26pt}h2{font-size:18pt}.range{font-size:20pt}*{print-color-adjust:exact}textarea{min-height:90px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">Causal mediation &nbsp; / &nbsp; Sensitivity analysis</p>
+<h1>How much confounding could erase a mediation effect?</h1>
+<p class="lede">Enter counts for two study arms and a categorical mediator measured before a binary outcome. Set limits on how much an unmeasured factor could change the comparison. The bounds treat the observed proportions as fixed.</p>
+</header>
+<noscript>Enable JavaScript in a browser that supports BigInt to run the calculator.</noscript>
+<div class="two">
+<aside>
+<form id="form">
+<h2>Study data</h2>
+<label for="source">Load counts</label>
+<select id="source"><option value="MPP">Midwestern Prevention Project</option><option value="LRC">Cholesterol example · published table</option><option value="custom">My data</option></select>
+<p id="description" class="note"></p>
+<label for="rows">One row per mediator category</label>
+<p class="note">Enter four comma-separated integers in this order. Use the same category for both arms on each row.</p>
+<textarea spellcheck="false" id="rows" rows="4" aria-describedby="csvhelp"></textarea>
+<small id="csvhelp">C and T denote control and treatment. Count people with the event first, then everyone in that category. The header is optional. Use two or more rows and positive totals in both arms.</small>
+<label><input id="rev" type="checkbox">Use the opposite outcome</label>
+<p id="coding" class="mini"></p>
+<hr>
+<h2>Assumptions</h2>
+<label for="mode">What do the caps describe?</label>
+<select id="mode"><option value="directions">Group composition within categories</option><option value="event">Probability of one mediator event</option></select>
+<div id="eventPanel" hidden>
+<label for="eventRow">Which mediator category is the event?</label>
+<select id="eventRow"><option value="0" id="row0">Row 1</option><option value="1" id="row1">Row 2</option></select>
+<p class="note" id="eventHelp">For a binary mediator, bound how much more likely this event can be in one unmeasured group than another within either arm. The other category has no separate cap.</p>
+<label for="Fcap">Mediator event ratio F</label><input id="Fcap" type="text" value="1.6" inputmode="decimal" aria-describedby="eventHelp capsHelp">
+<label for="Gcap">Outcome risk ratio G</label><input id="Gcap" type="text" value="1.6" inputmode="decimal" aria-describedby="capsHelp">
+<p class="note" id="capsHelp">G limits the highest divided by the lowest treated event risk across unmeasured groups within each mediator category. Both inputs must be at least 1. This analysis uses neither D nor H.</p>
+<label for="moveCap">Maximum fraction moving out of this event (optional)</label>
+<input id="moveCap" type="text" inputmode="decimal" placeholder="No extra restriction" aria-describedby="moveHelp">
+<small id="moveHelp">Among everyone, how many would be in this category under control and the other under treatment? Enter a fraction from 0 to 1, e.g. 0.04 for at most 4%. Zero rules out this direction of movement. Leave blank to omit the extra analysis.</small>
+</div>
+<div id="directionPanel">
+<p class="note" id="groupHelp">Within each mediator category, compare the prevalence of each unmeasured group across arms and its event risk under treatment.</p>
+<label><input id="linked" type="checkbox" checked>Use one cap for all three ratios</label>
+<div id="common"><label for="k">Common cap</label><input type="text" inputmode="decimal" id="k" value="2" aria-describedby="groupHelp ratioHelp"><label for="slider" class="note">Explore caps from 1 to 5</label><input type="range" id="slider" min="1" max="5" step="0.01" value="2" aria-valuetext="cap 2.00"><div class="axis"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+<div class="split" id="separate" hidden>
+<label for="D"><span>Forward D</span><input type="text" id="D" inputmode="decimal" value="2" placeholder="None" aria-describedby="ratioHelp"></label>
+<label for="H"><span>Reverse H</span><input type="text" id="H" inputmode="decimal" value="2" placeholder="None" aria-describedby="ratioHelp"></label>
+<label for="G"><span>Risk G</span><input type="text" id="G" inputmode="decimal" value="2" aria-describedby="ratioHelp"></label>
+</div>
+<p class="note" id="ratioHelp">Use ratios of 1 or more. D caps treated ÷ control prevalence, H caps control ÷ treated prevalence. G caps the highest ÷ lowest event risk across groups under treatment. Leave D or H blank to remove that limit.</p>
+</div>
+<button class="primary" id="go" type="submit">Calculate bounds</button>
+</form>
+</aside>
+<div>
+<div id="status" role="status"></div>
+<div id="formError" role="alert"></div>
+<div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="results">
+<section id="eventResults" hidden>
+<p id="evtTitle" class="eyebrow"></p>
+<h2>Risk under treatment with the control mediator</h2>
+<p id="evtModel" class="mini"></p>
+<p class="note">General event analysis without a limit on individual movement between categories.</p>
+<p class="range" id="evtRange" style="font-size:clamp(21px,2.9vw,35px)"></p>
+<p class="mini">This outer interval encloses all possible event risks under treatment if each person’s mediator took its control value. Risks are probabilities on a scale of 0 to 1.</p>
+<p class="mini num" id="evtDetails"></p>
+<p class="note" id="evtLimit"></p>
+<hr>
+<h2>Can the effect be zero?</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Zero-effect checks, event model"><table><caption class="sr-only">Null risks with the event-model and approximation verdicts</caption><thead><tr><th scope="col">Effect</th><th scope="col">Null risk</th><th scope="col">Event model</th><th scope="col">Approximation</th></tr></thead><tbody id="evtTable"></tbody></table></div>
+<p class="message" id="evtMessage"></p>
+<p class="mini" id="approxRange"></p>
+<h2>Does prevalence alone guarantee the approximation?</h2>
+<p id="guarantee" class="mini"></p>
+<p class="note">The comparison class contains every table in which this mediator event is no more prevalent in either arm than the larger of your two observed proportions. The test uses the exact proportions. With separate baseline strata, check each stratum. A valid bound can still include impossible values.</p>
+<p class="note">The direct null is the control risk and the indirect null is the treated risk. “Included” means the null lies within the guaranteed inner range of the closed model. “Excluded” means it lies beyond the outer range. A null between the two limits remains unresolved.</p>
+<p class="note">This analysis requires a binary mediator and treated event rates strictly between 0 and 1 in both categories. It allows limiting values of the mediator probabilities. Changing the mediator event changes the assumption, even when F stays fixed.</p>
+<div id="jointPanel" hidden>
+<hr>
+<p class="eyebrow">Additional restriction on movement</p>
+<h2>How does limiting movement change the answer?</h2>
+<p class="mini" id="jointModel"></p>
+<p class="range" id="jointRange" style="font-size:clamp(21px,2.9vw,35px)"></p>
+<p class="message" id="jointStatus"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Zero-effect checks with the movement restriction"><table><caption class="sr-only">Zero-effect verdicts with the extra movement restriction</caption><thead><tr><th scope="col">With the extra restriction</th><th scope="col">Zero effect</th></tr></thead>
+<tbody><tr><th scope="row">Direct</th><td id="jointDirect"></td></tr><tr><th scope="row">Indirect</th><td id="jointIndirect"></td></tr></tbody></table></div>
+<p class="note">The general event interval and approximation above ignore this movement limit. The additional calculation keeps both ratio caps. Unavailable means the conditions for this formula could not be verified. It gives no verdict on feasibility.</p>
+</div>
+</section>
+<div id="directionResults">
+<section>
+<p id="studylabel" class="eyebrow"></p>
+<h2>Risk under treatment with the control mediator</h2>
+<p id="range" class="range"></p>
+<p class="mini" id="model"></p>
+<p class="mini">This is the range for <i>p</i><sub>10</sub>, the event risk if each person received treatment while their mediator took the value it would have taken under control.</p>
+<div id="plot" aria-hidden="true"></div>
+<div id="legend" class="legend num"></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Natural effects"><table><caption class="sr-only">Natural direct and indirect effects within the bounds</caption>
+<thead><tr><th scope="col">Natural effect</th><th scope="col">Difference (pp)</th><th scope="col">Risk ratio</th><th scope="col">Null included?</th></tr></thead>
+<tbody id="effects"></tbody></table></div>
+<p id="decision" class="message"></p>
+<p class="note">Differences use percentage points (pp). The direct effect compares the intermediate risk with control. The indirect effect compares treatment with the intermediate risk. Both depend on the same <i>p</i><sub>10</sub>, so moving one difference upwards moves the other downwards. A dash indicates a zero denominator at an endpoint.</p>
+<details><summary>Calculation details</summary><div id="fraction"></div></details>
+</section>
+<section>
+<h2>When does the range first include zero effect?</h2>
+<p class="mini">Each entry below varies a common cap from 1 upwards, independently of the caps entered above. The direct null requires <i>p</i><sub>10</sub> to reach the control risk. The indirect null requires it to reach the treated risk.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Cap thresholds"><table><caption class="sr-only">Common cap at which each null first enters the range</caption>
+<thead><tr><th scope="col">Caps varied together</th><th scope="col">Direct null</th><th scope="col">Indirect null</th></tr></thead>
+<tbody id="thresholds"></tbody>
+</table></div>
+<p id="direction" class="note"></p>
+<p class="mini"><b>Both directions</b> applies D, H and G jointly. The <b>directional</b> calculation varies D and G to lower the risk, or H and G to raise it. It leaves the other direction unrestricted. These diagnostics can therefore use different assumptions for the two nulls.</p>
+<p id="refNote" class="note"></p>
+<p class="note">Thresholds use exact rational comparisons and are rounded for display. “Beyond search” means the null was outside the bounds through a cap of 1,048,576. It may be unreachable.</p>
+</section>
+</div>
+</div>
+</div>
+</div>
+<section>
+<h2>Reading the results</h2>
+<div class="guide">
+<p>For each mediator category, the calculator weights the treated event rate by the category’s share in the control arm. The sum gives the standardised risk. Setting every cap to 1 reproduces this value. Larger caps allow treated and control participants in the same category to differ in their underlying risk.</p>
+<p>The sensitivity model assumes a common distribution of baseline confounders across arms, consistency, a well-defined intervention on the mediator, and conditional independence of the potential outcome and the mediator under either assignment given those confounders. Randomisation alone cannot establish these conditions. Post-treatment common causes of mediator and outcome require separate treatment. Account for baseline strata in the analysis if necessary.</p>
+<p>The range gives the sharp limits under those assumptions, including limiting cases with vanishing probabilities. A null in the range means these assumptions cannot exclude it. Sampling error, incomplete follow-up, clustering, measurement error and study design uncertainty can all affect interpretation. This calculator supplies no confidence intervals. When few events occur, an observed zero can impose a strong restriction. The group-composition analysis permits structural zeros in mediator probabilities within latent groups and assigns outcome risks even to empty cells. If instead each mediator category must occur in every latent group, a treated risk of 1 can change the limits. The event analysis avoids such boundary risks.</p>
+<p>The outcome cap is defined for the selected event. Switching to its complement and keeping the same cap can describe a different set of possible populations. Choose the outcome and justify the caps before interpreting the result.</p>
+</div>
+<details><summary>Sources and study limitations</summary>
+<div class="guide links">
+<p><b>Midwestern Prevention Project.</b> <a href="https://doi.org/10.1007/s11121-021-01308-6" rel="noreferrer">Rijnhart et al. (2023)</a>, reported cigarette use three months after the programme and intended use two months after it. Four of eight schools in this analysis received the programme. The counts cover 864 pupils with complete data. Exclusion of other pupils and school-level allocation limit interpretation.</p>
+<p><b>Cholesterol example.</b> <a href="https://doi.org/10.1515/jci-2023-0070" rel="noreferrer">Sjölander &amp; Waernbaum (2024), Table 5</a>, reproduce the counts in <a href="https://ftp.cs.ucla.edu/pub/stat_ser/r335.pdf" rel="noreferrer">Cai et al. (2008), Table 1</a>. The table uses a cholesterol cut-off of 280 mg/dL. Its timing and arm totals cannot be reconciled here with the <a href="https://biolincc.nhlbi.nih.gov/studies/lrccppt/" rel="noreferrer">trial description</a> and <a href="https://www.uspreventiveservicestaskforce.org/Home/GetFile/1/16981/lipides/pdf" rel="noreferrer">published trial summary</a>. Use it to check the calculations only.</p>
+<p><b>Method.</b> The accompanying research describes the sharp bounds. The binary event calculation uses the two-anchor method in the accompanying research. For the separate binary group-composition comparison this calculator evaluates Theorems 2 and 4 of Sjölander and Waernbaum (2024), with bounding factor <i>k</i>²/(2<i>k</i> − 1). Their thresholds here are recomputed from the formulas.</p>
+</div></details>
+</section>
+<footer class="foot"><span>Calculations run in your browser. Only aggregate counts are needed. No data are sent or stored by this tool.</span><button type="button" id="print">Print results</button></footer>
+</main>
+<script id="math">
+'use strict';
+// Rational arithmetic for all data, endpoints, threshold tests and printed values.
+function gcd(x,y){if(x<0n)x=-x;while(y){[x,y]=[y,x%y]}return x}
+class F {
+constructor(n,d=1n){if(!d)throw Error('Division by zero');if(d<0n){n=-n;d=-d}const g=gcd(n,d);this.n=n/g;this.d=d/g}
+add(x){return new F(this.n*x.d+x.n*this.d,this.d*x.d)}
+sub(x){return new F(this.n*x.d-x.n*this.d,this.d*x.d)}
+mul(x){return new F(this.n*x.n,this.d*x.d)}
+div(x){return new F(this.n*x.d,this.d*x.n)}
+cmp(x){const t=this.n*x.d-x.n*this.d;return t<0n?-1:t>0n?1:0}
+str(){return String(this.n)+(this.d===1n?'':'/'+String(this.d))}
+fixed(p){const k=10n**BigInt(p),u=this.n<0n?-this.n:this.n,m=(2n*u*k+this.d)/(2n*this.d);return (this.n<0n&&m?'−':'')+String(m/k)+(p?'.'+String(m%k).padStart(p,'0'):'')}
+}
+const Z=new F(0n),U=new F(1n),two=new F(2n),hundred=new F(100n);
+const sum=l=>l.reduce((s,v)=>s.add(v),Z),mn=(...l)=>l.reduce((s,v)=>s.cmp(v)<0?s:v),mx=(...l)=>l.reduce((s,v)=>s.cmp(v)>0?s:v);
+function cap(s,optional=false){
+ s=s.trim();if(optional&&!s)return null;
+ if(!/^[0-9]+(?:[.][0-9]+)?$/.test(s))throw Error('Use decimal ratios such as 1.5 or 2. Only D and H may be blank among the ratios.');
+ const x=new F(BigInt(s.replace('.','')),10n**BigInt((s.split('.')[1]||'').length));
+ if(x.cmp(U)<0)throw Error('Each cap must be at least 1.');return x;
+}
+const hdr='C_event,C_total,T_event,T_total';
+function readStudy(txt,reverse){
+ let lines=txt.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(lines.length&&lines[0].replace(/\s/g,'').toLowerCase()===hdr.toLowerCase())lines.shift();
+ if(lines.length<2)throw Error('Provide counts for at least two mediator categories.');
+ const rows=lines.map((line,i)=>{
+ const v=line.split(',').map(s=>s.trim());
+ if(v.length!==4||v.some(s=>!/^\d+$/.test(s)))throw Error('Category '+(i+1)+' needs four non-negative integer counts.');
+ let [c,n,t,h]=v.map(BigInt);
+ if(!n||!h||c>n||t>h)throw Error('Check category '+(i+1)+'. Totals must be positive and at least as large as their event counts.');
+ return [reverse?n-c:c,n,reverse?h-t:t,h];
+ });
+ const total=i=>rows.reduce((s,r)=>s+r[i],0n),N=total(1),M=total(3);
+ const a=rows.map(r=>new F(r[1],N)),b=rows.map(r=>new F(r[3],M)),q=rows.map(r=>new F(r[2],r[3]));
+ return {a,b,q,p0:new F(total(0),N),p1:new F(total(2),M),obs:sum(a.map((x,i)=>x.mul(q[i]))),N,M};
+}
+function split({a,b},D,H) {
+ if((D&&!D.cmp(U))||(H&&!H.cmp(U)))return a.map((x,i)=>[[x,b[i]]]);
+ const d=D?U.div(D):Z,h=H?U.div(H):Z,v=U.sub(d).div(U.sub(d.mul(h))),w=U.sub(h.mul(v));
+ const C=a.map((x,i)=>[[x.mul(v),b[i].mul(h).mul(v)],[x.mul(d).mul(w),b[i].mul(w)]]);
+ const P=C.map(col=>sum(col.map(([x,y])=>mx(y.sub(x),Z))));
+ const T=sum(P);
+ return C.map((col,i)=>{
+ const S=P[i].add(sum(col.map(([x,y])=>mx(x.sub(y),Z)))).sub(T);
+ if(S.n<=0n)return col;
+ const [[x,y],[u,r]]=col,k=S.div(x.sub(y)),j=S.div(r.sub(u)),B=x.mul(k).add(u.mul(j));
+ return [[x.mul(U.sub(k)),y.mul(U.sub(k))],[B,B],[u.mul(U.sub(j)),r.mul(U.sub(j))]].filter(([x,y])=>x.n||y.n);
+ });
+}
+function optimise(col,q,G,up) {
+ const c=[...col].sort(([x,y],[u,w])=>(up?-1:1)*x.mul(w).cmp(y.mul(u)));
+ const b=sum(c.map(r=>r[1])),top=mn(q,U.div(G)),cand=[q.div(G),top],g=G.sub(U);
+ let w=Z;
+ for(const [,y] of c){
+ w=w.add(y);const t=b.mul(q).div(b.add(g.mul(w)));
+ if(t.cmp(top)<=0)cand.push(t);
+ }
+ const values=cand.map(t=>{
+ let rem=b.mul(q.sub(t)),val=Z;
+ for(const [x,y] of c){
+ const inc=y.n?mn(rem.div(y),g.mul(t)):up?g.mul(t):Z;
+ rem=rem.sub(y.mul(inc));val=val.add(x.mul(t.add(inc)));
+ }
+ if(rem.n)throw Error('Allocation check failed.');
+ return val;
+ });
+ return up?mx(...values):mn(...values);
+}
+function bounds(s,D,H,G,what=[false,true]) {
+ const C=split(s,D,H);
+ return what.map(up=>sum(C.map((c,i)=>optimise(c,s.q[i],G,up))));
+}
+function published({a,b,q},k,up) {
+ const B=k.mul(k).div(k.mul(two).sub(U)),z=b.map((x,i)=>x.mul(q[i])),f=b.map((x,i)=>x.sub(z[i])),t=a.map((x,i)=>x.mul(q[i]).mul(up?B:U.div(B)));
+ const pair=(x,y)=>up?mn(x,y):mx(Z,x.add(y).sub(U));
+ const v=sum([0,1].map(i=>pair(z[i],a[i]).add(pair(t[i],b[1-i]))));
+ const ss=[0,1].map(i=>{const j=1-i;return sum([z[i],a[i],(up?mn(U,t[j]):t[j]),pair(a[j],b[j]),pair(f[i],a[j]),pair(t[i],b[j])]).sub(U)});
+ return up?mn(U,sum(t),v,...ss,...[0,1].map(i=>sum(z).add(a[i]).add(f[i]))):mx(sum(t),v,...ss,Z);
+}
+function threshold(s,p,mode){
+ const up=p.cmp(s.obs)>0;if(!p.cmp(s.obs))return U;
+ const reaches=k=>{
+ const y=mode==='SW'?published(s,k,up):bounds(s,up&&mode==='sharp'?null:k,!up&&mode==='sharp'?null:k,k,[up])[0];
+ return up?y.cmp(p)>=0:y.cmp(p)<=0;
+ };
+ let l=U,h=U;
+ while(!reaches(h)){if(h.cmp(new F(1048576n))>=0)return null;l=h;h=h.mul(two)}
+ for(let i=0;i<38;i++){const x=l.add(h).div(two);if(reaches(x))h=x;else l=x}
+ return h;
+}
+function guaranteed(m,f,g) {
+ if(!f.cmp(U)||!g.cmp(U))return true;
+ const ratio=f.mul(g), B=ratio.div(f.add(g).sub(U));
+ const C=n=>new F(BigInt(n)), oneMinusM=U.sub(m);
+ if(ratio.sub(U).mul(ratio.sub(U)).cmp(C(4).mul(f).mul(ratio))>0)return false;
+ function poly(w){
+  const d=U.add(f.sub(U).mul(w)),e=f.sub(f.sub(U).mul(w));
+  const lo=mx(Z,w.mul(d.sub(f.mul(m)))),hi=mn(oneMinusM.mul(e),w.mul(e.sub(m)));
+  return B.sub(U).mul(oneMinusM).mul(d).mul(e).add(g.sub(U).mul(B.mul(lo).mul(e).sub(hi.mul(d))));
+ }
+ const pts=[Z,U,mx(Z,f.mul(m).sub(U).div(f.sub(U))),mn(U,f.mul(oneMinusM).div(f.sub(U)))].sort((a,b)=>a.cmp(b));
+ const queue=pts.slice(1).map((x,i)=>[pts[i],x,0]);
+ let n=0;
+ while(queue.length) {
+  const [x,y,k]=queue.pop();
+  if(!x.cmp(y))continue;
+  const [a,b,c,d]=[0,1,2,3].map(i=>poly(x.add(y.sub(x).mul(C(i)).div(C(3)))));
+  if(mn(a,b,c,d).n<0n)return false;
+  const s=C(27).mul(b).sub(C(8).mul(a)).sub(d),t=C(27).mul(c).sub(a).sub(C(8).mul(d));
+  if(two.mul(s).cmp(t)>=0&&two.mul(t).cmp(s)>=0)continue;
+  if(k>70||++n>500)return null;
+  const z=x.add(y).div(two);queue.push([x,z,k+1],[z,y,k+1]);
+ }
+ return true;
+}
+
+function eventBounds(s,i,f,g,up,budget=2001){
+ if(s.a.length!==2||s.q.some(q=>!q.n||!q.cmp(U)))throw Error('The event analysis requires two categories and at least one treated event and one treated non-event in each category.');
+ if(!f.cmp(U)||!g.cmp(U))return [s.obs,s.obs,0,false];
+ const p=s.a[i],t=s.b[i],q=[s.q[1-i],s.q[i]],tol=new F(1n,10000n);
+ const signed=x=>up?x:Z.sub(x);
+ function score(a,b,c,d){
+  b=b.mul(f);d=d.mul(f);
+  const h=p.sub(a).div(b.sub(a)),j=t.sub(c).div(d.sub(c));
+  const rows=[[mn(h,U.sub(j)),b,c],[mn(U.sub(h),j),a,d]];
+  const overlap=h.add(j).sub(U);
+  if(overlap.n>0n)rows.push([overlap,b,d]);
+  if(overlap.n<0n)rows.push([Z.sub(overlap),a,c]);
+  const cols=[[],[]];
+  for(const [w,x,y] of rows){
+   if(!w.n)continue;
+   if(x.n||y.n)cols[1].push([w.mul(x),w.mul(y)]);
+   if(x.cmp(U)||y.cmp(U))cols[0].push([w.mul(U.sub(x)),w.mul(U.sub(y))]);
+  }
+  return signed(sum(cols.map((col,m)=>optimise(col,q[m],g,up))));
+ }
+ const root=[p.div(f),mn(p,U.div(f)),t.div(f),mn(t,U.div(f))];
+ const dx=root[1].sub(root[0]),dy=root[3].sub(root[2]);
+ let best=signed(s.obs),count=0;
+ for(const x of root.slice(0,2))for(const y of root.slice(2))best=mx(best,score(x,x,y,y));
+ // Descending objective, then ascending box coordinates, as in the Python heap.
+ const queue=[];
+ function cmp(l,r){
+  let z=l[0].cmp(r[0]);for(let j=1;j<5&&!z;++j)z=r[j].cmp(l[j]);return z;
+ }
+ function insert(a,b,c,d){
+  ++count;const outer=score(a,b,c,d);
+  if(outer.cmp(best)<=0)return;
+  const x=a.add(b).div(two),y=c.add(d).div(two);
+  const inner=score(x,x,y,y);
+  if(inner.cmp(outer)>0)throw Error('The intermediate enclosure check failed.');
+  best=mx(best,inner);
+  if(outer.cmp(best)>0){
+   const node=[outer,a,b,c,d];let lo=0,hi=queue.length;
+   while(lo<hi){const m=(lo+hi)>>1;if(cmp(queue[m],node)<0)lo=m+1;else hi=m}
+   queue.splice(lo,0,node);
+  }
+ }
+ insert(...root);
+ while(queue.length&&queue[queue.length-1][0].sub(best).cmp(tol)>0&&count+2<=budget){
+  const [,a,b,c,d]=queue.pop();
+  if(b.sub(a).mul(dy).cmp(d.sub(c).mul(dx))>=0){
+   const x=a.add(b).div(two);insert(a,x,c,d);insert(x,b,c,d);
+  }else{const y=c.add(d).div(two);insert(a,b,c,y);insert(a,b,y,d)}
+ }
+ const outer=queue.length?mx(best,queue[queue.length-1][0]):best;
+ const wide=outer.sub(best).cmp(tol)>0;
+ return up?[best,outer,count,wide]:[signed(outer),signed(best),count,wide];
+}
+function movementFraction(raw){
+ const t=raw.trim();
+ if(!/^(?:[0-9]+(?:[.][0-9]+)?|[.][0-9]+)$/.test(t))throw Error('Use a decimal fraction from 0 to 1 for the movement limit.');
+ const e=new F(BigInt(t.replace('.','')),10n**BigInt((t.split('.')[1]||'').length));
+ if(e.cmp(U)>0)throw Error('The movement limit cannot exceed 1.');
+ return e;
+}
+function jointBounds(data,index,f,g,e){
+ const p=data.a[index],s=data.b[index],q=data.q[index],r=data.q[1-index];
+ const d=s.sub(p),k=g.sub(U),h=d.add(e);
+ if(p.cmp(Z)<=0||s.cmp(U)>=0||d.cmp(Z)<=0)throw Error('The selected mediator event must be more prevalent under treatment than control.');
+ if(f.cmp(U)<=0||g.cmp(U)<=0||mn(q,r).cmp(Z)<=0||mx(q,r).mul(g).cmp(U)>0)throw Error('This calculation needs F and G above 1 and both treated risks positive and at most 1/G.');
+ if(e.cmp(Z)<0||e.cmp(U)>0||k.mul(e).cmp(d)>0)throw Error('The movement limit times (G − 1) must not exceed the increase in event prevalence.');
+ const den=v=>f.sub(f.sub(U).mul(v)), X=v=>f.mul(p).div(den(v)), Y=v=>s.sub(v).div(U.sub(v));
+ const C=v=>v.mul(U.sub(X(v).div(f))), slope=v=>U.sub(p.mul(f).div(den(v).mul(den(v))));
+ let l=Z,u=s;
+ if(C(u).cmp(h)<0){
+  let a=l,b=u;
+  for(let j=0;j<64;j++){
+   const v=a.add(b).div(two);
+   if(slope(v).cmp(Z)>0)a=v;else b=v;
+   if(C(v).cmp(h)>=0){u=v;break}
+  }
+  if(C(u).cmp(h)<0)throw Error('The first crossing could not be verified.');
+ }
+ for(let j=0;j<64;j++){
+  const v=l.add(u).div(two);
+  if(C(v).cmp(h)<0)l=v;else u=v;
+ }
+ const A=d.add(k.mul(h)),B=g.mul(d).sub(k.mul(h)),left=v=>A.div(s.add(k.mul(v))),right=v=>B.div(g.mul(s).sub(k.mul(v)));
+ if(C(l).cmp(h)>0||C(u).cmp(h)<0||u.sub(l).cmp(new F(1n,1n<<64n))>0||u.cmp(s)>=0||X(u).cmp(U)>0||Y(u).mul(f).cmp(U)<0||slope(u).cmp(mx(left(l),right(u)))<0)throw Error('The endpoint or slope conditions could not be verified.');
+ const low=v=>data.p1.sub(s.mul(q).mul(left(v))).add(r.mul(d.sub(k.mul(e))).div(g));
+ const high=v=>data.p1.sub(s.mul(q).mul(right(v))).add(r.mul(A));
+ const seq=[Z,low(l),low(u),data.obs,high(u),high(l),U];
+ if(seq.some((v,i)=>i>0&&seq[i-1].cmp(v)>0))throw Error('Endpoint ordering check failed.');
+ return [seq[1],seq[2],seq[4],seq[5]];
+}
+function renderJoint(data,index,f,g){
+ const input=by('moveCap').value.trim();
+ by('jointPanel').hidden=!input;
+ if(!input)return;
+ const names=eventLabels();
+ put('jointModel','From “'+names[index]+'” under control to “'+names[1-index]+'” under treatment. Maximum fraction of the entire population = '+input+'.');
+ try{
+  const [l0,l1,u0,u1]=jointBounds(data,index,f,g,movementFraction(input));
+  const verdict=x=>x.cmp(l1)>=0&&x.cmp(u0)<=0?'Included':x.cmp(l0)<0||x.cmp(u1)>0?'Excluded':'Unresolved';
+  put('jointRange','['+outward(l0,false)+', '+outward(u1,true)+']');
+  put('jointDirect',verdict(data.p0));put('jointIndirect',verdict(data.p1));
+  by('jointStatus').classList.toggle('bad',false);
+  put('jointStatus','Certified outer interval for the same risk, rounded outwards. Each decision uses the unrounded endpoint enclosures and considers one null at a time.');
+ }catch(err){
+  put('jointRange','');put('jointDirect','Unavailable');put('jointIndirect','Unavailable');
+  by('jointStatus').classList.toggle('bad',true);
+  put('jointStatus','No joint verdict available. '+err.message);
+ }
+}
+function outward(x,upper){
+ const scale=1000000n,n=(x.n*scale+(upper?x.d-1n:0n))/x.d;
+ return new F(n,scale).fixed(6);
+}
+</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id),put=(id,t)=>by(id).textContent=t;
+const studies={
+ MPP:['Midwestern Prevention Project','43,308,43,439\n40,63,30,54','First row, no intention to smoke. Second row, intention to smoke. Programme versus control, eight schools, complete cases only.','cigarette use','no cigarette use'],
+ LRC:['Cholesterol example','669,751,332,365\n1081,1167,1426,1523','High cholesterol followed by low cholesterol. Published benchmark only. Trial timing and counts differ across sources.','absence of coronary heart disease','coronary heart disease'],
+ custom:['Custom data','','Replace the entries with your counts or edit an example directly.','the event counted in the data','the complement of the event counted in the data']
+};
+function describe(){eventLabels().forEach((label,i)=>put("row"+i,"Row "+(i+1)+" · "+label));const d=studies[by('source').value];put('description',d[2]);put('coding','Outcome is '+d[by('rev').checked?4:3]+'.')}
+function loadExample(){
+ const src=by('source').value;
+ if(src!=='custom'){by('rows').value=hdr+'\n'+studies[src][1];by('rev').checked=false}
+ describe();run();
+}
+// Accessibility helpers: attributes, field tracking for aria-invalid, and the results announcement.
+const aria=(id,name,v)=>{const el=by(id);if(!el.setAttribute)return;if(v==null)el.removeAttribute(name);else el.setAttribute(name,v)};
+const checkedFields=['rows','k','D','H','G','Fcap','Gcap'];
+let pending=null;
+function field(id,optional=false){pending=id;const x=cap(by(id).value,optional);pending=null;return x}
+function inform(text,error=false){
+ const box=by('status'),alert=by('formError'),shown=!!text;
+ box.textContent=error?'':text;box.classList.toggle('message',shown&&!error);
+ alert.textContent=error?text:'';alert.classList.toggle('message',shown&&error);alert.classList.toggle('bad',shown&&error);
+ if(shown)put('announce','');
+ by('results').hidden=shown;by('print').disabled=shown;
+}
+const pct=(x,p=3)=>x.mul(hundred).fixed(p)+'%',num=x=>Number(x.fixed(14).replace('−','-'));
+function render(s,D,H,G,l,u,thresholdRows){
+ const {a,N,M,p0,p1,obs}=s,dir=p=>p.cmp(obs)>0?'H and G':p.cmp(obs)<0?'D and G':'already at the null';
+ const contains=p=>p.cmp(l)>=0&&p.cmp(u)<=0;
+ put('studylabel',studies[by('source').value][0]+' · '+String(N+M)+' people · '+a.length+' categories');
+ put('range',pct(l)+' – '+pct(u));
+ const fmtCap=x=>x?(x.d===1n||1000000n%x.d!==0n?x.str():x.fixed(6).replace(/0+$/,'').replace(/[.]$/,'')):'unrestricted';
+ put('model','D = '+fmtCap(D)+'   ·   H = '+fmtCap(H)+'   ·   G = '+fmtCap(G));
+ const low=mn(l,p0,p1),high=mx(u,p0,p1),margin=mx(high.sub(low).div(new F(8n)),new F(1n,1000n)),left=mx(Z,low.sub(margin)),right=mn(U,high.add(margin).add(margin));
+ const pos=p=>num(p.sub(left).div(right.sub(left)))*100;
+ by('plot').innerHTML='<div class="track"><div class="bar" style="left:'+pos(l)+'%;width:'+(pos(u)-pos(l))+'%"></div><i class="tick" style="left:'+pos(p0)+'%"></i><i class="tick alt" style="left:'+pos(p1)+'%"></i><i class="tick obs" style="left:'+pos(obs)+'%"></i></div><div class="axis"><span>'+pct(left,2)+'</span><span>'+pct(right,2)+'</span></div>';
+ by('legend').innerHTML='<span class="control"><span aria-hidden="true">┃</span> Control <b>'+pct(p0)+'</b></span><span class="treated"><span aria-hidden="true">┃</span> Treated <b>'+pct(p1)+'</b></span><span><span aria-hidden="true">◆</span> Standardised <b>'+pct(obs)+'</b></span>';
+ const r=(x,y)=>y.n?x.div(y).fixed(4):'–';
+ const effect=(title,x,y,rat,p)=>'<tr><th scope="row">'+title+'</th><td>'+x.mul(hundred).fixed(3)+' to '+y.mul(hundred).fixed(3)+'</td><td>'+rat+'</td><td class="'+(contains(p)?'included':'excluded')+'">'+(contains(p)?'Yes':'No')+'</td></tr>';
+ by('effects').innerHTML=effect('Direct',l.sub(p0),u.sub(p0),p0.n?r(l,p0)+' to '+r(u,p0):'–',p0)+effect('Indirect',p1.sub(u),p1.sub(l),u.n?r(p1,u)+' to '+r(p1,l):'–',p1);
+ put('decision',contains(p0)&&contains(p1)?(!p0.cmp(p1)?'The bounds allow both effects to be zero together.':'The bounds include zero for each effect separately. They cannot both be zero together because the arm risks differ.'):contains(p0)?'The bounds include zero for the direct effect. The indirect effect retains its sign.':contains(p1)?'The bounds include zero for the indirect effect. The direct effect retains its sign.':'Both effects retain their signs within these bounds.');
+ put('announce','Range '+pct(l)+' to '+pct(u)+'. Direct null '+(contains(p0)?'included':'excluded')+'. Indirect null '+(contains(p1)?'included':'excluded')+'.');
+ by('fraction').innerHTML='<p>Counts cover '+N+' control and '+M+' treated participants. The total difference is '+p1.sub(p0).mul(hundred).fixed(5)+' percentage points.</p>'+
+ [['Control risk',p0],['Treated risk',p1],['Standardised risk',obs],['Lower limit',l],['Upper limit',u]].map(([name,v])=>'<p>'+name+'<br><code>'+v.str()+'</code></p>').join('');
+ const shown=x=>x?(!x.cmp(U)?'1.0000':x.fixed(4)==='1.0000'?'&gt;1, rounds to 1.0000':x.fixed(4)):'Beyond search';
+ by('thresholds').innerHTML=thresholdRows.map(([label,x,y])=>'<tr><th scope="row">'+label+'</th><td>'+shown(x)+'</td><td>'+shown(y)+'</td></tr>').join('');
+ put('direction','Directional caps for this outcome · Direct — '+dir(p0)+'. Indirect — '+dir(p1)+'.');
+ put('refNote',a.length===2?'The published comparison uses the same directional caps. It shows when the Sjölander–Waernbaum (2024) bounds first include the null. Inclusion by those bounds alone does not establish attainability.':'The published binary comparison only applies to two mediator categories.');
+}
+function eventMode(){return by('mode').value==='event'}
+function setMode(){
+ const selected=eventMode();
+ by('eventPanel').hidden=!selected;by('directionPanel').hidden=selected;
+ by('eventResults').hidden=!selected;by('directionResults').hidden=selected;
+ put('go',selected?'Calculate event bounds':'Calculate bounds');
+ run();
+}
+function renderEvent(s){
+ const index=Number(by('eventRow').value),f=field('Fcap'),g=field('Gcap');
+ const low=eventBounds(s,index,f,g,false),high=eventBounds(s,index,f,g,true);
+ const [l0,l1]=low,[u0,u1]=high;
+ if(l0.cmp(Z)<0||u1.cmp(U)>0||l1.cmp(s.obs)>0||u0.cmp(s.obs)<0)throw Error('The event interval check failed.');
+ const B=f.mul(g).div(f.add(g).sub(U)),al=s.obs.div(B),au=mn(U,s.obs.mul(B));
+ const fmt=(x,y)=>'['+outward(x,false)+', '+outward(y,true)+']';
+ const exactNull=p=>p.cmp(l1)>=0&&p.cmp(u0)<=0?'Included':p.cmp(l0)<0||p.cmp(u1)>0?'Excluded':'Unresolved';
+ const approxNull=p=>p.cmp(al)>=0&&p.cmp(au)<=0?'Included':'Excluded';
+ const name=by('source').value;
+ put('evtTitle',studies[name][0]+' · '+String(s.N+s.M)+' people');
+ put('evtModel','Mediator event · '+eventLabels()[index]+' · F = '+by('Fcap').value+' · G = '+by('Gcap').value);
+ put('evtRange',fmt(l0,u1));
+ put('evtDetails','The lower endpoint lies in '+fmt(l0,l1)+' and the upper endpoint lies in '+fmt(u0,u1)+'. The standardised risk is '+s.obs.fixed(6)+'.');
+ const row=(label,p)=>'<tr><th scope="row">'+label+'</th><td>'+p.fixed(6)+'</td><td>'+exactNull(p)+'</td><td>'+approxNull(p)+'</td></tr>';
+ by('evtTable').innerHTML=row('Direct',s.p0)+row('Indirect',s.p1);
+ put('announce','Outer interval '+outward(l0,false)+' to '+outward(u1,true)+'. Direct null '+exactNull(s.p0).toLowerCase()+'. Indirect null '+exactNull(s.p1).toLowerCase()+'.');
+ const mistakes=[s.p0,s.p1].map(p=>approxNull(p)==='Excluded'&&exactNull(p)==='Included');
+ const mismatch=mistakes.every(Boolean)?'The approximation excludes both null risks. The event model admits each separately.':mistakes.some(Boolean)?'The approximation excludes the '+(mistakes[0]?'direct':'indirect')+' null, which the event model admits.':'Use the endpoint enclosures to assess the nulls. The prevalence check below addresses the general guarantee.';
+ put('evtMessage',mismatch);
+ put('approxRange','Substituting F into the usual bias factor gives B = FG/(F + G − 1) = '+B.fixed(6)+'. Dividing and multiplying the standardised risk by B gives '+fmt(al,au)+' after clipping at 1. This approximation ignores which mediator event was capped.');
+ const m=mx(s.a[index],s.b[index]),cert=guaranteed(m,f,g);
+ put('guarantee','The selected mediator event occurs in '+pct(s.a[index])+' of controls and '+pct(s.b[index])+' of treated participants. '+(cert===true?'Yes. The approximate factor bounds bias in either direction for the entire comparison class at these caps.':cert===false?'No. Some tables in this comparison class violate the approximation. Use the study-specific limits above to judge this table.':'Numerical check unresolved. Use the study-specific limits above.'));
+ renderJoint(s,index,f,g);
+ const wide=low[3]||high[3];
+ by('evtLimit').classList.toggle('bad',wide);
+ put('evtLimit',(wide?'Search budget reached. The enclosures are valid but wider than requested. ':'Endpoint enclosure widths are at most 0.0001 before outward rounding. ')+(low[2]+high[2])+' boxes checked, with at most 2,001 per endpoint. Decisions use unrounded fractions.');
+}
+function eventLabels(){
+ return ({MPP:['No intention to smoke','Intention to smoke'],LRC:['High cholesterol','Low cholesterol'],custom:['First category','Second category']})[by('source').value];
+}
+
+let cachedStudy=null,cachedRows=null;
+function run(){
+ pending=null;
+ try{
+ pending='rows';const s=readStudy(by('rows').value,by('rev').checked),linked=by('linked').checked;pending=null;
+ if(eventMode()){renderEvent(s);for(const id of checkedFields)aria(id,'aria-invalid',null);inform('');return}
+ const G=field(linked?'k':'G'),D=linked?G:field('D',true),H=linked?G:field('H',true);
+ const [l,u]=bounds(s,D,H,G);
+ if(l.cmp(s.obs)>0||u.cmp(s.obs)<0||l.cmp(Z)<0||u.cmp(U)>0)throw Error('Interval check failed.');
+ const methods=[['Both directions','both'],['Directional','sharp']];
+ if(s.a.length===2)methods.push(['Published · directional','SW']);
+ const key=String(by('rev').checked)+'/'+by('rows').value;
+ if(cachedStudy!==key){cachedRows=methods.map(([label,mode])=>[label,threshold(s,s.p0,mode),threshold(s,s.p1,mode)]);cachedStudy=key}
+ const rows=cachedRows;
+ if(linked){const v=num(G);by('slider').disabled=v>5;by('slider').value=String(Math.min(5,v));aria('slider','aria-valuetext','cap '+v.toFixed(2)+(v>5?', above the slider range':''));}
+ render(s,D,H,G,l,u,rows);for(const id of checkedFields)aria(id,'aria-invalid',null);inform('');
+ }catch(e){if(pending)aria(pending,'aria-invalid','true');inform(e.message,true)}
+}
+function edited(){describe();inform('The data or assumptions have changed. Calculate again to refresh the results.')}
+by('form').addEventListener('submit',e=>{e.preventDefault();run()});
+by('source').addEventListener('change',loadExample);
+by('mode').addEventListener('change',setMode);
+by('eventRow').addEventListener('change',run);
+for(const id of ['Fcap','Gcap','moveCap'])by(id).addEventListener('input',edited);
+by('rows').addEventListener('input',()=>{by('source').value='custom';edited()});
+for(const id of ['D','G','H','k'])by(id).addEventListener('input',edited);
+by('slider').addEventListener('input',()=>{by('k').value=by('slider').value;run()});
+by('rev').addEventListener('change',()=>{describe();run()});
+by('linked').addEventListener('change',()=>{
+ const linked=by('linked').checked;
+ by('common').hidden=!linked;by('separate').hidden=linked;
+ if(!linked)for(const id of ['D','G','H'])by(id).value=by('k').value;
+ else by('k').value=by('G').value;
+ run();
+});
+by('print').addEventListener('click',()=>window.print());
+loadExample();
+</script>
+</body>
+</html>

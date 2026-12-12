@@ -1,0 +1,15 @@
+Release environment, sharp-mediation-common-population 0.1.0-candidate (12 December 2026)
+
+Local replay (publisher, from a fresh extraction of the approved package, one thread):
+  macOS 27.2.1 arm64 (Apple silicon); uv 0.10.4; Node.js v25.2.1; Tectonic 0.17.0
+  standard-library steps: uv run --no-project --python 3.12 python3 -I  (uv resolved CPython 3.14.7 for these, see below)
+  NumPy/SciPy steps: uv run --no-project --python 3.12 --with numpy==2.3.5 --with scipy==1.17.0 python3 -I  (CPython 3.12.11, NumPy 2.3.5, SciPy 1.17.0)
+  figure.py: --with numpy==2.3.5 --with matplotlib==3.10.8 (CPython 3.12.11)
+  OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=VECLIB_MAXIMUM_THREADS=1; PYTHONOPTIMIZE unset
+
+Without --with packages, `uv run --python 3.12` may select an installed newer interpreter (here CPython 3.14.7). The standard-library
+steps gave the recorded outputs on both 3.14.7 (local) and 3.12 (CI).
+
+Research CI (GitHub Actions, ubuntu-24.04): uv 0.10.4, Python 3.12, NumPy 2.3.5, SciPy 1.17.0, Node.js 24; see .github/workflows/verify.yml.
+Output comparison in CI: numbers to relative tolerance 1e-9 (absolute 1e-12), other tokens exactly; timing lines excluded. The eight result
+CSV files are compared byte for byte by verify.py itself.

@@ -1,0 +1,4 @@
+# Optional dependencies for the independent LP checks and figure.
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8

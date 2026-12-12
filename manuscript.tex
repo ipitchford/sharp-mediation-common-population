@@ -1,0 +1,620 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,amsthm,graphicx,booktabs,xcolor,fancyhdr,tabularx,tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\setmainfont{lmroman10}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{lmsans10}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-oblique,BoldItalicFont=*-boldoblique]
+\setmathfont{latinmodern-math.otf}
+\definecolor{sea}{HTML}{00655F}
+\definecolor{ink}{HTML}{1F3246}
+\definecolor{plum}{HTML}{933858}
+\definecolor{boxbg}{HTML}{EEF5F2}
+\hypersetup{pdftitle={Sharp sensitivity bounds for causal mediation when both arms share one latent population},pdfauthor={Anonymous}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}CAUSAL INFERENCE \quad / \quad SENSITIVITY ANALYSIS}
+\fancyhead[R]{\sffamily\small\color{ink}Research manuscript, 12 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Sharp bounds for mediation with one latent population}
+\fancyfoot[R]{\sffamily\color{sea}\thepage}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{lem}[thm]{Lemma}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\sect}[1]{\section{\sffamily\color{ink}#1}}
+\newcommand{\sub}[1]{\subsection{\sffamily\color{sea}#1}}
+\newcommand{\lead}[1]{\noindent{\sffamily\bfseries\color{sea}#1}\quad}
+\newcommand{\sw}{Sjölander and Waernbaum}
+\newcommand{\oi}{\theta_{\rm obs}}
+\newcommand{\plainbox}[2]{\par\medskip\noindent\colorbox{boxbg}{\parbox{\dimexpr\linewidth-2\fboxsep}{\sffamily\small{\bfseries\color{ink}#1}\par\smallskip #2}}\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt plus 1pt minus .6pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\begin{document}
+\fancypagestyle{doifirst}{\fancyhf{}\fancyhead[L]{\sffamily\small\color{sea}CAUSAL INFERENCE \quad / \quad SENSITIVITY ANALYSIS}\fancyhead[R]{\sffamily\small\color{ink}Research manuscript, 12 December 2026}\fancyfoot[L]{\sffamily\footnotesize\color{ink}Version 0.1.0-candidate \quad·\quad DOI~\href{https://doi.org/10.5281/zenodo.25136227}{10.5281/zenodo.25136227}}\fancyfoot[R]{\sffamily\color{sea}\thepage}}\thispagestyle{doifirst}
+{\sffamily\bfseries\fontsize{19}{23}\selectfont\color{ink}
+Sharp sensitivity bounds for causal mediation\\[2pt] when both arms share one latent population\par}
+\vspace{5pt}
+{\sffamily\large\color{sea}How strong must an unmeasured common cause of mediator and outcome be to explain a mediated effect away?}\par
+\vspace{4pt}
+{\sffamily\small Anonymous \quad·\quad Evidence Press research manuscript \quad·\quad 12 December 2026}\par
+\vspace{8pt}
+\lead{Abstract}
+In a randomised trial, an unmeasured factor $U$ that affects both a mediator and the outcome has the same distribution in both arms. Published risk-ratio sensitivity bounds for natural direct and indirect effects (Ding and VanderWeele 2016; \sw\ 2024) optimise each mediator level separately and can therefore use incompatible distributions of $U$. We give the sharp bounds that respect a single common distribution of $U$, under the same caps on mediator--confounder and confounder--outcome associations. For a mediator with $K$ levels the bounds take $O(K)$ arithmetic operations: each level starts from two pairs of masses, and at most one level needs a single correction. This answers the sharpness question posed by \sw\ for their model: their bounds are not sharp at given data, even when only the combined bounding factor is specified. A new corollary gives an exact test of when the classical Ding--VanderWeele lower bound is already sharp; for a binary mediator it almost never is. The construction also gives simultaneous bounds for survival curves and a dominated-kernel version for general mediators. For the mediational E-value approximation of Smith and VanderWeele (2019) we give its exact fixed-table implications, its worst case over all tables, a sharp prevalence criterion for its validity, and exact thresholds when only an effect ratio is reported. With published aggregate counts from a school smoking-prevention study, two strictly positive latent populations reproduce every observed cell, one with no direct and one with no indirect effect, although the approximation excludes both at the stated caps. All empirical statements concern identification at the reported proportions; none quantifies sampling error.
+
+\plainbox{In plain language}{%
+\textbf{The problem.} Mediation analysis asks whether an intervention works \emph{through} an intermediate variable, the mediator: does a school programme prevent smoking partly by changing whether pupils intend to smoke? Randomising the programme protects the comparison of arms, but not the comparison of pupils with and without intention. Something unmeasured, such as family smoking, may raise both intention and smoking. Then part of what looks like an indirect effect through intention may be confounding.\\[3pt]
+\textbf{What sensitivity bounds do.} The analyst states how strong such a hidden factor could plausibly be, as caps on risk ratios. The bounds then give every value of the mediated quantity compatible with the data and the caps. If a zero effect lies outside the bounds, confounding of that strength cannot explain the effect away.\\[3pt]
+\textbf{What is new here.} Earlier bounds treat each mediator group separately and so can implicitly give the two arms different populations, which randomisation rules out. We compute the bounds that use one population for both arms. They are never wider and are often narrower, and every value inside them is attainable. In the school example the published upper bound admits a zero direct effect at caps of 2; the sharp bound excludes it.\\[3pt]
+\textbf{What is not claimed.} The bounds are statements about identification at fixed proportions, not confidence intervals. They do not tell an analyst which caps are plausible, and they say nothing about confounders affected by treatment. The school example is illustrative: it uses complete cases from four schools per arm and makes no claim about the programme.}
+
+\plainbox{Status of this work}{AI-assisted research, internally checked, not peer reviewed. Every theorem has a written proof. The main formula and the numerical claims were checked by exact rational code, by an independent linear-programming oracle written from the model definition, and by an adversarial audit of the proofs. No result is formalised in Lean or any other proof assistant. Code and data: see the accompanying package (README.md).}
+
+\newpage
+\sect{Claims at a glance}\label{claims}
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Result & Statement & Evidence\\\midrule
+Theorem~\ref{main} & Sharp range of the natural treated risk $\theta$ under directional caps $D,H$ and outcome cap $G$, in $O(K)$ operations, with at most one corrected level & proof; exact code; LP oracle\\
+Corollary~\ref{exact} & \emph{New.} Exact test for when the classical lower bound $\oi/B(D,G)$ is sharp; binary mediator: only on a knife edge & proof; 3000 exact tables\\
+§\ref{positive} & Same closure under strict positivity; specifying exact caps or one combined factor does not restore sharpness of [2] & proof; rational enclosures\\
+Theorem~\ref{proxythm} & Exact range for the one-event mediational E-value model & proof; interval code\\
+Proposition~\ref{worst} & Worst-case bias of that model: $G$ for one capped event; equation (\ref{lee}) for two & proof (known inequality for two events)\\
+Theorem~\ref{prev} & Sharp prevalence criterion for when the approximation is valid across a class of studies & proof; Bernstein certificate\\
+Corollary~\ref{ratio} & Exact cap thresholds when only one effect ratio is reported & proof; exact witnesses\\
+Theorem~\ref{surv} & One latent law attains the pointwise survival envelope at all times & proof\\
+Proposition~\ref{general} & Dominated-kernel version for continuous and mixed mediators & proof\\
+Theorems~\ref{moves}, \ref{joint} & Sharp bounds with caps on individual mediator transitions; joint event and transition caps under stated premises & proof; exact code\\
+§\ref{school}, §\ref{witness} & School example: sharp bound excludes a zero direct effect at caps 2; two positive witnesses defeat the approximation & exact arithmetic on published counts\\
+\bottomrule
+\end{tabularx}}
+
+\sub{Notation}
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Symbol & Meaning\\\midrule
+$A$, $M$, $Y$, $U$ & arm (0 control, 1 treatment), mediator with levels $1,\dots,K$, binary outcome, unmeasured baseline factor\\
+$M_a$, $Y_{ai}$ & mediator under arm $a$; outcome under arm $a$ with mediator set to level $i$\\
+$\theta$ & natural (cross-world) risk $\PP(Y_{1M_0}=1)$: treated, with the mediator each person would have had under control\\
+$p_{00},p_{11}$ & observed control and treated risks; zero direct effect means $\theta=p_{00}$, zero indirect effect means $\theta=p_{11}$\\
+$a_i,b_i$ & observed mediator shares in control and treatment\\
+$q_i$ & observed treated outcome risk at mediator level $i$\\
+$\oi$ & $\sum_i a_iq_i$, the value of $\theta$ with no mediator--outcome confounding\\
+$x_i,y_i$ & $\PP(M_0=i\mid U)$, $\PP(M_1=i\mid U)$; $r_i=\PP(Y_{1i}=1\mid U)$\\
+$D$, $H$ & caps on the treated-to-control and control-to-treated density ratio of $U$ within a mediator level (directional confounder--mediator caps); $d=1/D$, $h=1/H$\\
+$G$ & cap on the ratio of treated outcome risks across values of $U$ within a mediator level; $t_i$ its anchor\\
+$B(s,G)$ & bounding factor $sG/(s+G-1)$\\
+$P_i,N_i,T,S_i$ & positive and negative mass imbalances of level $i$, their common total, and the forced correction (§\ref{constr})\\
+$F$ & cap on the spread of the probability of one mediator \emph{event} (Smith--VanderWeele approximation, §\ref{proxy})\\
+$e_i$ & cap on the population fraction leaving level $i$ between arms (§\ref{movesec})\\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Sharp} means: every value in the stated interval is the value of $\theta$ for some law satisfying all model restrictions and reproducing the given observed distribution, and no value outside is. This is pointwise sharpness at the given data, as in Sjölander [13], rather than the attainability of a bound by some law, which Ding and VanderWeele [1] call sharp.
+
+\sect{The question and why it matters}\label{intro}
+Mediation analysis splits a total effect into a \emph{natural indirect effect}, the part that runs through the mediator, and a \emph{natural direct effect}, the rest [14,15]. Both are defined through the cross-world risk $\theta$: what the treated risk would be if each person's mediator were held at the value it would take under control. Randomisation identifies $\theta$ only under the additional assumption that nothing unmeasured affects both mediator and outcome. This assumption is untestable and often doubtful, so sensitivity analysis asks how strong such a factor $U$ would have to be to change a conclusion [14,16,17]. For total effects the E-value of VanderWeele and Ding [25] answers this with one number.
+
+Ding and VanderWeele [1] bounded the bias using two risk ratios: one for how $U$ differs between arms within a mediator level, and one for how $U$ changes the outcome risk. \sw\ [2] improved these bounds for a binary mediator and asked, in their final section, whether the improved inequalities are tight for given data and sensitivity information. Smith and VanderWeele [3] proposed a more interpretable ``mediational E-value'' that replaces the first ratio by a ratio of mediator probabilities, explicitly as an approximation. The AGReMA reporting guideline [4, item 19] lists mediational E-values among options for reporting sensitivity.
+
+\lead{The obstacle}Randomisation makes the distribution of $U$ the same in both arms. Conditioning on the mediator hides this: the published bounds optimise each mediator level separately, and the separately optimal conditional laws need not fit together into one population. Bounds that ignore a requirement that the latent model reproduce the observed margins are known to lose sharpness in other settings, notably for the E-value of a total effect [13] and for the marginal sensitivity model in inverse-propensity weighting [18]. What we add is the analysis for mediation under the Ding--VanderWeele parameters: the incompatibility is confined to at most one mediator level, it is repaired by one explicit correction, and the result is a closed $O(K)$ sharp formula with a constructive converse.
+
+\lead{Relation to other approaches}Without any caps, natural effects are only partially identified, and nonparametric bounds are available [19,20,21]; letting $D,H,G\to\infty$ in Theorem~\ref{main} recovers a no-assumption limit of this kind for our target. Parametric and semiparametric sensitivity analyses instead posit a sensitivity function or a bias parameter on a regression scale [16,17,22]. The sharp generalised sensitivity analysis of Frauen et al. [9] excludes mediator--outcome confounding, and Ohnishi and Li [10] use a bridge-score parameter with different sensitivity information. Sharpness is always relative to the information supplied; our bounds and theirs are not substitutes at equal numerical caps.
+
+\lead{Reading guide}§\ref{school} shows what changes for one published table. §\ref{model} states the model. §\ref{sharpsec} gives the construction, the proof and the new exactness test. §\ref{positive} covers positivity and partially specified caps. §§\ref{proxy}--\ref{reported} treat the mediational E-value approximation. §§\ref{literal}--\ref{movesec} cover the literal reading of [2], survival, general mediators and limits on individual movement. §\ref{practice} gives practical guidance, §\ref{limits} the limitations, and §\ref{summary} a plain-English summary. All results concern a baseline confounder; a common cause induced by treatment needs a different analysis.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.4mm]},node distance=2.2cm,every node/.style={font=\sffamily\small}]
+\node[draw,circle,minimum size=9mm,fill=boxbg] (A) {$A$};
+\node[draw,circle,minimum size=9mm,fill=boxbg,right=of A] (M) {$M$};
+\node[draw,circle,minimum size=9mm,fill=boxbg,right=of M] (Y) {$Y$};
+\node[draw,circle,dashed,minimum size=9mm,above=1.25cm of $(M)!0.5!(Y)$] (U) {$U$};
+\draw[->,thick] (A)--(M) node[midway,below=1pt,font=\sffamily\scriptsize]{indirect};
+\draw[->,thick] (M)--(Y);
+\draw[->,thick] (A) to[bend right=32] node[midway,below,font=\sffamily\scriptsize]{direct} (Y);
+\draw[->,plum,thick] (U)--(M) node[midway,left,font=\sffamily\scriptsize,text=plum]{$D,H$ (or $F$)};
+\draw[->,plum,thick] (U)--(Y) node[midway,right,font=\sffamily\scriptsize,text=plum]{$G$};
+\node[align=left,font=\sffamily\scriptsize,text=ink,right=0.9cm of U] {randomised $A$: one law of $U$\\in both arms};
+\end{tikzpicture}
+
+{\small\textbf{Figure 1.} Causal structure. The arm $A$ is randomised, so $U$ has a single distribution shared by both arms. $U$ is unmeasured and affects the mediator and the outcome. The caps $D,H$ (or, in the approximation, $F$) limit the $U$--mediator association and $G$ limits the $U$--outcome association. The sharp bounds enforce the shared law of $U$ that the separate-level bounds can violate.\par}
+\end{figure}
+
+\sect{What changes for a published table}\label{school}
+Rijnhart et al. [5] give complete-case counts from eight schools of the Midwestern Prevention Project; four schools were randomised to the educational programme. The mediator $M$ is intention to use cigarettes two months after the programme, and $Y$ is cigarette use three months after it. The entries are users divided by pupils in each group.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Arm & No intention & Intention & Overall\\\midrule
+Control & $43/308$ & $40/63$ & $83/371$\\
+Programme & $43/439$ & $30/54$ & $73/493$\\\bottomrule
+\end{tabular}
+\end{center}
+A zero natural direct effect requires $\theta=83/371=0.223720$; a zero natural indirect effect requires $\theta=73/493=0.148073$. Standardising programme risks to control mediator shares gives $\oi=4087/23267=0.175657$, the value of $\theta$ if there were no mediator--outcome confounding.
+
+Cap at two the ratio of treated outcome risks across values of $U$ within each mediator group ($G=2$). To bound $\theta$ from above, also cap at two the ratio of the control to programme prevalence of any value of $U$ within each mediator group ($H=2$). The published upper limit [2] is $0.234209$, which admits a zero direct effect. The sharp upper limit is
+\[
+ \frac{473}{5441}+\frac{20}{159}=0.212719 < \frac{83}{371}=0.223720 .
+\]
+So at these proportions and caps the direct risk difference is at most $-1.10$ percentage points. The lower limit uses the opposite direction of the prevalence ratio; capping both directions at once is a different, stronger model.
+
+\begin{figure}[t]
+\includegraphics[width=\linewidth]{results/thresholds.pdf}
+
+{\small\textbf{Figure 2.} School example: bounds on $\theta$ as the common cap grows. Panel A shows upper limits against the control risk (direct null); panel B lower limits against the treated risk (indirect null). Dots mark the smallest common cap at which the null enters the closed interval: in A 1.864 (published [2]), 2.223 (sharp, one direction) and 2.509 (sharp, both directions); in B 1.656, 1.934 and 2.103. The two panels test different nulls, and the two directional limits need not describe one sensitivity model.\par}
+\end{figure}
+
+\lead{How fragile is this?}At fixed arm and mediator counts, two changes of outcome labels cannot remove the directional exclusion of a zero direct effect; three additional users among the 54 programme pupils reporting intention suffice. The smallest gaps after one, two and three changes are $0.006808$, $0.002615$ and $-0.001578$. The design also weakens the premise of a common population in a finite sample: allocation was by school, four schools per arm, and only complete cases enter. We therefore read this example as an illustration of what the sharp calculation changes, not as a conclusion about the programme. A practical analysis would combine the sharp bounds with an uncertainty analysis suited to the design, for example a cluster bootstrap of the endpoints (§\ref{limits}).
+
+\sect{Model and sensitivity parameters}\label{model}
+Work within a baseline covariate stratum. Write $A=0,1$ for arm, $M_a$ for the mediator under arm $a$, and $Y_{ai}$ for the binary response under arm $a$ and mediator level $i$. Set $Y_a=Y_{aM_a}$ and impose consistency. Assume assignment is independent of $U$ and of all potential variables (randomisation), and the cross-world independence
+\begin{equation}
+ (M_0,M_1)\ \perp\ (Y_{ai}:a=0,1,\ 1\le i\le K)\mid U . \label{indep}
+\end{equation}
+In words: once $U$ is known, nothing else links the mediator to the controlled outcomes. The upper and lower inequalities below need only the corresponding mean restrictions; our attaining laws satisfy the full independence. We allow an unrestricted baseline $U$. The finite-level results assume $a_i,b_i>0$, where
+\[
+ a_i=\PP(M=i\mid A=0),\quad b_i=\PP(M=i\mid A=1),\quad q_i=\PP(Y=1\mid A=1,M=i).
+\]
+With $x_i=\PP(M_0=i\mid U)$, $y_i=\PP(M_1=i\mid U)$ and $r_i=\PP(Y_{1i}=1\mid U)$ the observed constraints and the target are
+\begin{align}
+ &\sum_i x_i=\sum_i y_i=1\ \text{a.s.},\qquad \E x_i=a_i,\quad \E y_i=b_i,\quad \E(y_i r_i)=b_iq_i,\label{obs}\\
+ &\theta=\PP(Y_{1M_0}=1)=\sum_i\E(x_i r_i),\qquad \oi=\sum_i a_iq_i .\label{target}
+\end{align}
+The expectations are over the single law of $U$; this is where the common population enters. The control conditional risks can always be matched by taking the controlled control risks constant in $U$ within level. The natural effects are $\theta-p_{00}$ (direct) and $p_{11}-\theta$ (indirect) on a difference scale, or $\theta/p_{00}$ and $p_{11}/\theta$ on a ratio scale; both derive from the same $\theta$.
+
+\sub{The sensitivity ratios}
+Relative to the common law of $U$, Bayes' rule gives densities $x_i/a_i$ and $y_i/b_i$ of $U$ within level $i$ in the two arms. Put a cap $D$ on the treated-to-control density ratio [1] and $H$ on the reverse [2]. Write $d=1/D$, $h=1/H$, using zero for an omitted restriction. Use essential extrema over the common latent law throughout. The outcome cap is a finite $G\ge1$. Thus
+\begin{equation}
+     d\,y_i/b_i\le x_i/a_i,\qquad h\,x_i/a_i\le y_i/b_i,\qquad
+     t_i\le r_i\le Gt_i,\quad 0\le r_i\le1                       \label{caps}
+\end{equation}
+for some anchors $t_i\ge0$ common to all values of $U$. The anchor form expresses that the largest and smallest treated risk across $U$ within level $i$ differ by at most the factor $G$, as in the outcome ratio of [1,2]. These inequalities also define our boundary convention when one mediator probability vanishes: they constrain \emph{controlled} risks even in such cells (``structural convention''). §\ref{positive} shows that for interior risks the same infima and suprema hold under strict mediator positivity.
+
+For comparison put $B(s,G)=sG/(s+G-1)$. The simple directional bounds are $\oi/B(D,G)$ and $\min\{1,\oi B(H,G)\}$ [1]. When comparing with [2] we compute all terms of its Theorems~2 and~4 with our transcription (function \texttt{published} in \texttt{mediation.py}). An equal-cap threshold is the infimum common cap at which a specified null lies in the closure of the identified set.
+
+\sect{A sharp formula for any finite mediator}\label{sharpsec}
+The idea is to distribute probability mass in pairs. A pair $(X,Y)$ records the amounts of one mediator level in the control and treated populations on a part of the latent space. Each part of the latent space must carry the same \emph{total} mass in both arms, because there is only one population.
+\sub{Construction}\label{constr}
+If $d=1$ or $h=1$, equality of the normalised densities follows by integration, so $\theta=\oi$. Otherwise set $v=(1-d)/(1-dh)$ and start level $i$ with two pairs
+\begin{equation}
+        (a_i v,\ b_i hv),\qquad (a_i d(1-hv),\ b_i(1-hv)).       \label{rays}
+\end{equation}
+They sum to $(a_i,b_i)$. Their total excesses are
+\[
+ P_i=\sum_{(X,Y)}\pos{Y-X},\qquad N_i=\sum_{(X,Y)}\pos{X-Y},\qquad
+ T=\sum_i P_i=\sum_i N_i ,
+\]
+with $[z]_+=\max(z,0)$; the two totals agree because both arms have total mass one. Define
+\begin{equation}
+                       S_i=\pos{P_i+N_i-T}.                    \label{diag}
+\end{equation}
+\begin{lem}\label{onelevel}
+At most one $S_i$ is positive.
+\end{lem}
+\begin{proof}
+$\sum_i(P_i+N_i)=2T$ and every term is nonnegative. If $S_i>0$ and $S_j>0$ for $i\ne j$, then $P_i+N_i+P_j+N_j>2T$, a contradiction.
+\end{proof}
+For a level with $S_i>0$, cut from its $Y$-heavy pair a fraction $S_i/P_i$ and from its $X$-heavy pair a fraction $S_i/N_i$, and replace the two cut pieces by their sum $(W,W)$, retaining the remainders. (If both pairs of a level had the same sign, one of $P_i,N_i$ would vanish and $S_i=0$; so when $S_i>0$ the level has exactly one pair of each sign and the cut is well defined.) Drop zero pairs. Let $C_i$ be the resulting list of pairs for level $i$.
+\begin{thm}[Sharp range]\label{main}
+For level $i$, let $L_i$ and $U_i$ be the minimum and maximum of
+\begin{equation}
+ \sum_{j}X_j z_j \quad\text{subject to}\quad
+ \sum_jY_j z_j=b_i q_i,\quad t\le z_j\le Gt,\quad 0\le z_j\le1
+ \quad ((X_j,Y_j)\in C_i) .                                  \label{lp}
+\end{equation}
+Under (\ref{indep})--(\ref{caps}) the identified set of $\theta$ is exactly $[\sum_i L_i,\sum_i U_i]$. Each programme has at most three risks and one anchor. Each level may have its own finite $G_i$. The same construction supports every feasible selection of the risks in (\ref{lp}) simultaneously.
+\end{thm}
+
+\lead{Evaluation}Use $q_i/G\le t\le\min(q_i,1/G)$, since an anchor above $1/G$ can be reduced to $1/G$. At fixed $t$ start all risks at $t$. Spend $b_i(q_i-t)$ in units of $Y_j$ times risk increase, up to $Gt$ per risk. Fill in decreasing $X_j/Y_j$ order for the maximum and increasing order for the minimum. Set zero-cost entries ($Y_j=0$) at their favourable end. An exchange of equal cost between two entries proves optimality. The value is piecewise affine in $t$, so it suffices to check the interval ends and each feasible
+\[
+                t=\frac{b_i q_i}{b_i+(G-1)\sum_{j\in J}Y_j}
+\]
+for a prefix $J$ in that order; these are the points where the marginal entry changes. The endpoints therefore take linear arithmetic time in $K$, with rational answers for rational data and caps. (This count excludes bit complexity and writing out a full latent population.)
+
+\sub{Proof of Theorem \ref{main}}
+\lead{Why a correction is necessary}At each $u$, split $(x_i,y_i)$ uniquely along the two boundary rays of (\ref{caps}) using the coefficients
+\[
+   \lambda_i=\frac{x_i/a_i-dy_i/b_i}{1-dh},\qquad
+   \mu_i=\frac{y_i/b_i-hx_i/a_i}{1-dh}
+\]
+on $(a_i,b_i h)$ and $(a_i d,b_i)$ respectively. Both coefficients are nonnegative and their expectations are $v$ and $1-hv$, so the integrated pieces are exactly (\ref{rays}). Retain the same $r_i(u)$ on both pieces.
+
+At each $u$ match all positive amounts $Y-X$ to negative amounts of equal magnitude; this is possible by (\ref{obs}). For instance, take the product of the two imbalance vectors divided by their common sum when positive. On integration the match has row totals $P_i$ and column totals $N_i$. Level $i$'s negative excess $N_i$ can be matched to positive excess of other levels only up to their total $T-P_i$. Hence at least $N_i-(T-P_i)$, and so at least $S_i$, of the matched amount pairs level $i$ with itself at the same $u$. Such a self-match pairs pieces with \emph{the same} $r_i(u)$, and their sum is neutral (equal mass in both arms). Coalesce just $S_i$ of the matched amount, thinning all self-matches of $i$ proportionally if necessary. The integrated fractions cut from the two rays are then those of the construction.
+
+Average the retained risks on each remaining ray with weights proportional to its ray coefficients, and on the neutral mass with weights proportional to its common mass. This preserves both $\E x_i r_i$ and $\E y_i r_i$, since the paired coordinates in each group are proportional, and the averaged risks stay in the original interval. So every feasible law gives a feasible point of (\ref{lp}) with the same value of $\theta$, proving that the interval contains the identified set.
+
+\lead{Why the correction suffices}Remove the specified self-matches. Write $P_i'=P_i-S_i$, $N_i'=N_i-S_i$ and $T'=T-\sum_i S_i$. Then $P_i'+N_i'\le T'$ for each $i$: if $S_k>0$, equality holds at $k$ and the combined total outside $k$ is $2T-P_k-N_k=T'$; otherwise the inequalities already hold.
+
+So the remaining excesses can be transported between \emph{distinct} levels. In the bipartite supply--demand graph without diagonal edges, a single row sees capacity $T'-N_i'$, and any two or more rows together see every column; these are all the cut inequalities for a feasible flow (Gale's supply--demand theorem [23]). When $T'=0$ no transport is needed. Subdivide flows between the individual rays of each sign in proportion to their imbalances. Each edge of mass $e$ then takes a fraction $e/|X-Y|$ of each participating pair, measured against that pair's remaining imbalance, and each such two-level block has equal total mass in both arms. Use each neutral pair as a block by itself.
+
+Make one latent type for each block, with probability equal to the block's common mass; these probabilities sum to one. Normalise each arm's block entries by the block mass to obtain $x,y$. Assign the chosen $z_j$ to each level present; there is no conflict because the two levels on an edge differ. At absent levels choose any risk in the allowed interval. Draw $M_0,M_1$ with independent uniforms given the type, the controlled responses with fresh uniforms, and $A$ independently with the observed assignment probability. This constructs a population satisfying all constraints with the chosen value of $\theta$. Convex interpolation of two feasible risk selections on this \emph{same} population attains every intermediate value. \hfill\qedsymbol
+
+\sub{When is the classical bound already sharp?}\label{exactsec}
+The following corollary is new in this version. It tells an analyst, from the observed mediator shares alone, whether the simple Ding--VanderWeele lower bound can be used as it stands.
+\begin{cor}[Exactness test for the classical bound]\label{exact}
+Suppose only the forward cap $D>1$ is imposed, $G>1$ and $0<q_i<1$ for all $i$. Put $d=1/D$ and $T=\sum_j\pos{b_j-da_j}$. Then $\oi/B(D,G)$ is the sharp lower limit (in closure under strict positivity) if and only if
+\[
+ b_i+(1-2d)\,a_i\ \le\ T\qquad\text{for every level $i$ with } b_i\ge d\,a_i .
+\]
+Levels with $b_i<da_i$ never need a correction. In particular:
+\begin{enumerate}
+\item[(a)] for any $K$, the condition $\max_i\{b_i+(1-2d)a_i\}\le 1-d$ suffices; at $D=2$ it says that no mediator level holds more than half of the treated arm;
+\item[(b)] for a binary mediator the classical lower bound is sharp exactly on the knife edge $b_1+(1-2d)a_1=1-d$, and otherwise strictly conservative.
+\end{enumerate}
+With only $H$ imposed, the same test with the arms exchanged ($a\leftrightarrow b$, $d\to h$) makes the correction vanish, and the classical upper bound $\sum_i a_i\min(1,B(H,G)q_i)$ is then sharp.
+\end{cor}
+\begin{proof}
+With $h=0$, $v=1-d$ and the pairs (\ref{rays}) are $(a_i(1-d),0)$ and $(a_id,b_i)$. If $b_i\ge da_i$ then $P_i=b_i-da_i$ and $N_i=a_i(1-d)$, so $S_i=0$ exactly when $b_i+(1-2d)a_i\le T$. If $b_i<da_i$ then $P_i=0$, $N_i=a_i-b_i$ and $T\ge\sum_{j\ne i}(b_j-da_j)=1-b_i-d(1-a_i)\ge a_i-b_i$, because $(1-d)(1-a_i)\ge0$; so $S_i=0$. §\ref{classical} shows that for interior risks and $G>1$ the classical lower bound is sharp exactly when every $S_i=0$. For (a), $T\ge\sum_j(b_j-da_j)=1-d$. For (b), if both levels have $b_j\ge da_j$ then $T=1-d$ and the two quantities $b_j+(1-2d)a_j$ sum to $2-2d=2T$, so both are at most $T$ only if both equal it; conversely, on the knife edge $b_1-da_1=(1-d)a_2>0$ and $b_2-da_2=(1-d)a_1>0$, so $T=1-d$ and both conditions hold with equality. If one level, say level 2, has $b_2<da_2$, then $T=b_1-da_1$ and the condition for level 1 reads $(1-d)a_1\le0$, which fails. For $H$, exchanging arms swaps $P_i$ and $N_i$ in (\ref{diag}), which leaves $S_i$ unchanged; the upper formula without correction is derived in §\ref{classical}.
+\end{proof}
+In the school example at $D=2$, the programme arm has $b_1=439/493>1/2$ in the no-intention level, so the test fails; the classical lower limit is $0.131742$ and the sharp one $0.145910$. An exact check over 3000 random tables with two to six levels agreed with the exact sharp formula in every case (\texttt{independent/ext\_rule.py}).
+
+\sect{What information has the analyst specified?}\label{positive}
+\sub{Positive cells and exact sensitivity ratios}\label{strict}
+For interior $0<q_i<1$, the closure of the identified set under strict positivity $x_i,y_i>0$ is the same interval. Replace each conditional mediator vector by $(1-\epsilon)(x,y)+\epsilon(a,b)$; this preserves the caps and the marginal law. If the new treated mean in a level is above $q_i$, mix the risk vector with zero just enough to restore $q_i$; if below, mix with one. Both mixtures preserve the ratio inequalities, and the adjustment vanishes as $\epsilon\to0$. The resulting positive populations can share the same modified mediator vectors for both endpoints, and every strictly intermediate value is attained by interpolation for small $\epsilon$. If $q_i=0$ a finite $G$ forces all risks in that level to zero. If $q_i=1$ strict positivity forces all risks to one, so use $L_i=U_i=a_i$ for that level in the strict model. Structural zeros under (\ref{caps}) need not have this property.
+
+For $K\ge2$, interior risks and a \emph{single} finite direction $D>1$ or $H>1$, requiring that the maxima \emph{equal} the stated caps also leaves the extrema unchanged in closure. For $D$: choose $i$ with $b_i\ge a_i$, set $y_i$ close to one and $x_i=d a_i y_i/b_i$. Distribute the remaining $x$ positively among the other levels and the small remaining $y$ so that all their inequalities hold strictly. Give this type a small mass $\eta$, and keep means fixed with a second type with conditional vectors $((a,b)-\eta(x,y))/(1-\eta)$, which are interior for small $\eta$. Mix this whole population in at a vanishing weight, giving the added types risks $q_i$ in each level. This preserves both margins and calibration and attains $D$. Interchange arms for $H$. To attain $G>1$, split each type into copies and replace each risk by a random endpoint of $[t_i,Gt_i]$ with the same mean, using an anchor with $Gt_i\le1$; if a risk is constant choose an interval containing it strictly inside. This preserves every required moment.
+
+\sub{When the classical lower bound is exact}\label{classical}
+With only $D$ finite, the initial pairs in a level are $(a_i(1-d),0)$ and $(a_i d,b_i)$. Before any correction the minimum assigns $q_i/G$ and $q_i$, giving exactly $a_i q_i/B(D,G)$. If $S_i>0$ this assignment is impossible for $q_i>0$, $G>1$: the first ray would have to take its minimum everywhere, forcing the second to equal $q_i$ everywhere to meet the mean, and the pooled part cannot take two different risks. Compactness gives a strict gap. Thus for interior risks and nonunit caps the simple lower bound is sharp (in closure under strict positivity) exactly when every $S_i=0$. In the school example with $D=G=2$, $S_1=385/986$.
+
+For the reverse direction without a correction the maximum is $\sum_i a_i\min(1,B(H,G)q_i)$. The two initial pairs are $(a_i,b_i/H)$ and $(0,b_i(1-1/H))$. At a first-pair risk $z$ the other risk must be at least $z/G$, which proves the formula by interpolation. A forced merge can reduce the maximum further. At $H=G=2$ the school example has $S_1=35/106$, and the optimised terms give the fractions in §\ref{school}.
+
+\sub{Even one combined factor does not rescue sharpness}\label{scalar}
+Take $K\ge2$ and all $0<q_i<1$. Suppose only a scalar bound $B>1$ on $B(D,G)$ or on $B(H,G)$ is supplied. A counterexample with equal caps does not settle this question, since one number can describe very unequal sensitivities. Put $u$ equal to the reciprocal of the directional cap and $w=1/G$. By nesting it suffices to search the frontier
+\[
+                 w=\frac{1/B-u}{1-u},\qquad 0<u<1/B,
+\]
+because $1/B(s,G)=u+w-uw$: decrease both reciprocals proportionally until equality. By §\ref{strict} the same suprema and infima apply when the factor is specified exactly.
+
+On $u\in[l,r]$, relax the restrictions to $u=l$ and $w=w(r)$; dropping the corresponding restriction at a zero reciprocal gives an outer bound. The midpoint gives an inner bound. These are rational calculations; for $w=0$ use the ordinary fractional knapsack on $0\le z_j\le1$. For interior risks the limiting problems are continuous even at the ends of the frontier. One proof shrinks mediator vectors towards $(a,b)$ to satisfy nearby tighter directional caps and restores the means of the risks as in §\ref{strict}, then mixes each calibrated risk vector towards the constant $q_i$ to meet any nearby tighter outcome cap; for a finite cap above one any positive amount of this mixing gives strict slack. Conversely, limits of feasible laws are feasible by compactness of probability laws on the compact space of $(x,y,r)$, passing to convergent anchors or dropping an infinite cap. So subdivision encloses either endpoint arbitrarily closely.
+
+\begin{center}
+{\small
+\begin{tabular}{llrr}
+\toprule
+Table and success event & Direction & Bound [2] & Enclosure of sharp limit\\\midrule
+Cholesterol, no event & lower & 0.694385 & $[0.775787,0.775871]$\\
+Schools, no smoking & lower & 0.690038 & $[0.772120,0.772211]$\\
+Schools, no smoking & upper & 1.000000 & $[0.930817,0.930916]$\\
+\bottomrule
+\end{tabular}\par}
+\end{center}
+Here $B=4/3$ in the specified direction only. The intervals enclose extrema, not confidence limits. Exact rational comparisons (\texttt{factor.py}) leave a strict gap on both sides of the published method. Complementing the outcome is deliberate: a cap on the ratio of non-smoking probabilities differs from a cap on the ratio of smoking probabilities. The original coding and all eight comparisons are in \texttt{results/factor.csv}.
+
+\lead{Across baseline strata}With conditional caps and a specified distribution of baseline strata, average the stratum endpoints with the same baseline weights in both arms; conditional constructions combine by drawing the stratum first. To bound a marginal natural risk ratio, average the component risks before taking the ratio. A single shared unknown pair of sensitivity parameters under a scalar factor must be optimised \emph{after} averaging.
+
+\sect{An exact calculation for the mediational E-value model}\label{proxy}
+The ratio $D$ asks how much the prevalence of $U$ differs between arms after conditioning on $M$, which is hard to elicit. Smith and VanderWeele [3, eAppendix] instead consider a binary mediator event $E$, for example reporting no intention to smoke. Let $x=\PP(M_0\in E\mid U)$, $y=\PP(M_1\in E\mid U)$ and $p=\E x$, $s=\E y$. Assume each of $x$ and $y$ has maximum-to-minimum ratio at most $F$, and retain $G$ for the outcome. Do not impose $D$ or $H$ in this section. Replacing $D$ by $F$ in the simple bias formula is the approximation under study. The complement of $E$ is \emph{not} constrained by a separate cap.
+
+\begin{thm}[Sharp binary event calculation]\label{proxythm}
+For $0<p,s<1$ and $F>1$, vary two numbers
+\[
+ \ell_x\in[p/F,\min(p,1/F)],\qquad \ell_y\in[s/F,\min(s,1/F)] .
+\]
+Let $x$ take values $\ell_x,F\ell_x$ with high probability mass $u=(p/\ell_x-1)/(F-1)$, and let $y$ take $\ell_y,F\ell_y$ with high mass $v=(s/\ell_y-1)/(F-1)$. Couple their high values on opposite ends of the unit interval, giving at most three types. On a type of weight $w$ use the pair $(wx,wy)$ for $E$ and $(w(1-x),w(1-y))$ for its complement, and solve (\ref{lp}) for each level. Minimising the lower sum and maximising the upper sum over the rectangle of $(\ell_x,\ell_y)$ gives the exact range endpoints. If $F=1$ both equal $\oi$.
+\end{thm}
+\begin{proof}
+Every permitted range fits an interval $[\ell,F\ell]$ of the indicated form. Split each $(x,y)$ onto the four corners of its rectangle using the two barycentric coordinates independently, retaining both risks; all required moments survive.
+
+For a fixed outcome anchor and a level $(X_j,Y_j)$, write $z_j=t+(Gt-t)e_j$, $0\le e_j\le1$, with $Gt\le1$. At fixed $\sum Y_j e_j=c$, the largest $\sum X_j e_j$ is
+\[
+             \min_{\lambda\ge0}\Big\{\lambda c+
+                         \sum_j (X_j-\lambda Y_j)_+\Big\},
+\]
+by filling in decreasing ratio order and taking the marginal ratio as price, including the endpoint cases. The minimum follows by replacing $e$ by $1-e$. When $G=1$ or $t=0$ the conclusion is immediate.
+
+For every $\lambda\ge0$, $(x-\lambda y)_+$ has decreasing differences in $(x,y)$: the gain from raising $x$ decreases as $y$ rises. The same holds with both coordinates complemented. Moving mass from the high--high and low--low corners to the two opposite corners therefore weakly increases both positive-part sums at every price. The smallest possible high--high mass is $(u+v-1)_+$. This proves simultaneous optimality for both levels, every anchor and either objective. Construct the risks on this same law as in Theorem \ref{main}. Each fixed rectangle point gives an interval containing $\oi$, so their union is an interval, and compactness gives the endpoints. For interior risks, smoothing the mediator probabilities towards their means and recalibrating as in §\ref{strict} proves the strict-positivity closure statement.
+\end{proof}
+
+\sub{Certifying a decision for a particular table}
+On an anchor box $[\alpha,\beta]\times[\gamma,\delta]$, enlarge the arm intervals to $[\alpha,F\beta]$ and $[\gamma,F\delta]$. The proof of Theorem \ref{proxythm} applies to these fixed intervals, and the result bounds the entire box. A midpoint gives an attainable value for the closed problem. Bisect and discard boxes that cannot improve it. For interior risks these enclosures converge: the corner weights and masses are continuous in the arm endpoints at positive interval width, and a changed treated mean can be restored by mixing risks towards zero or one with vanishing weight. The implementation uses rational bounds and outward rounding.
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Mediator event being capped & Direct null & Indirect null\\\midrule
+Intention & $[2.49135,2.49137]$ & $[2.21262,2.21264]$\\
+No intention & $[1.45598,1.45600]$ & $[1.36156,1.36158]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The entries bracket the smallest common $F=G$ permitting the respective null in the school table. Changing the event changes the question. The approximate equal-cap thresholds, 1.864 and 1.656, do not depend on the event coding and lie between the two rows. In the intention coding the approximation is conservative; in the no-intention coding it is not.
+
+\sub{Two witnesses with no empty cells}\label{witness}
+Use $E=$ no intention and $F=G=8/5$. The approximate two-direction interval uses $B=64/55$ and gives $[0.150955,0.204400]$, excluding both null risks. The indirect example below contradicts a guaranteed bound in the original $\oi/\theta$ direction; the direct example addresses the reciprocal use. Both use the same equiprobable binary $U$ and the same mediator laws
+\[
+ (x_0,x_1)=(.98,\ 2p-.98),\qquad(y_0,y_1)=(2s-.98,\ .98),
+ \qquad p=308/371,\quad s=439/493 ,
+\]
+where subscripts on $x,y$ index $U$. The largest mediator-event probability ratio is about 1.44038. The treated outcome risks, rounded only for display, are:
+\begin{center}
+\begin{tabular}{lcrr}
+\toprule
+Null & $U$ & No intention & Intention\\\midrule
+Direct & 0 & .12194943 & .52836690\\
+       & 1 & .07833558 & .82617372\\
+Indirect & 0 & .07946706 & .57052759\\
+         & 1 & .11305551 & .40653368\\\bottomrule
+\end{tabular}
+\end{center}
+To reproduce exactly, start with relative risks $(g,1)$ and $(1,g)$ across $U$ for the no-intention and intention levels, $g=8/5$; for the indirect null reverse both. Scale each level to its observed treated mean using the treated conditional weights, and call the resulting target $\theta_*$. Interpolate these risks from their level constants $q_i$ with weight $(p_{aa}-\oi)/(\theta_*-\oi)$, using $a=0$ for direct and 1 for indirect; the weights are 0.94236 and 0.76022. The largest outcome ratios are 1.56364 and 1.42267. Set control risks to $43/308$ and $40/63$ independently of $U$. The standalone check \texttt{checks/witness.py} verifies all eight cells, the strict inequalities and both nulls with fractions.
+
+These witnesses are strictly positive but not mild. The probability of intention given $U$ differs about 16-fold between the two types under control ($0.02$ against $0.32$) and about 10-fold under the programme ($0.20$ against $0.02$), and $U$ raises intention in one arm and lowers it in the other. This reversal is exactly the situation Smith and VanderWeele flag as unprotected [3, eAppendix]. The witnesses show what the data and the caps $F=G=8/5$ permit, not what is plausible for these pupils; §\ref{movesec} quantifies how much individual reversal any such explanation requires.
+
+\sect{What the approximation can guarantee without a table}\label{reported}
+\begin{prop}\label{worst}
+With only the one-event cap $F>1$ and the finite outcome cap $G$, the sharp universal supremum of either $\oi/\theta$ or $\theta/\oi$ for positive risks is $G$. For $F=1$ the ratio is one. For a cap $F$ on \emph{both} mediator events in both arms, the sharp universal supremum is instead
+\begin{equation}
+                     \left(\frac{F\sqrt{G}+1}{F+\sqrt{G}}\right)^2 . \label{lee}
+\end{equation}
+\end{prop}
+\begin{proof}
+Two averages of the same level's risks have ratio at most $G$, hence so do their weighted sums. For sharpness fix $0<d_0<1-1/F$ and $0<c<1/G$. Let $\PP(U=1)=\epsilon$, write $z_0=1-\epsilon^2$, $z_1=1-d_0$ and set
+\[
+  \PP(M_1=1\mid U)=z_U,\qquad \PP(M_0=1\mid U)=z_U/2 .
+\]
+For small $\epsilon>0$ the event $M=1$ satisfies the cap. Set treated risks to $cG^U$ for $M=0$ and $\epsilon^2cG^U$ for $M=1$. Among those with $M=0$, the treated probability of $U=1$ tends to one, since $\epsilon d_0$ dominates $(1-\epsilon)\epsilon^2$, and its control counterpart tends to zero. Thus $\oi\to cG/2$ and $\theta\to c/2$. Reverse the powers to $G^{1-U}$ for the other direction. All cells can be positive, the mediator model is log-linear without interaction, and no effect direction need reverse across strata. This limiting argument explains the universal obstruction; the strictly interior school witnesses show failure at fixed observed data.
+
+For two capped events, the likelihood ratio $W$ of the two conditional laws of $U$ within either level has spread at most $F^2$ by Bayes' rule. The resulting inequality is the classical odds-ratio bias bound [6, Proposition A.5; 24]. For completeness: rescale $W$ and the risk to ranges $[1,F^2]$ and $[1,G]$ under the reference law, and maximise $\E(Wr)/(\E W\,\E r)$. Split both onto endpoints preserving all three moments, then align high values for fixed marginal high masses. If one high mass exceeds the other, reducing the excess to zero cannot decrease the ratio, because the numerator grows with the excess only at the low value of the other variable while the denominator uses its mean. With common high mass $s$ the ratio is
+\[
+   \frac{1+(F^2G-1)s}{[1+(F^2-1)s][1+(G-1)s]} ,
+\]
+maximised at $s=1/(1+F\sqrt G)$ for nonunit caps, which yields (\ref{lee}). This applies levelwise and in either direction. To approach the supremum, assign event probabilities $1/(1+F)$ and $F/(1+F)$ oppositely across two types in the two arms, choose the type odds so that the high-likelihood-ratio type has conditional control mass $s$ in this event, assign it high risk with ratio $G$, and send the risk in the other event to zero through positive constants. Swapping the arm-specific mediator laws and choosing the appropriate reference mass gives the reverse direction.
+\end{proof}
+The distinction matters for elicitation. Even a small departure of one event's cap from one leaves the complementary event vulnerable when it is rare. A subject-matter reason to bound both probabilities gives a different guarantee. Equation (\ref{lee}) is a known inequality; the fixed-table solution in Theorem \ref{proxythm} uses the actual margins.
+
+\sub{When is the approximation safe across a class of studies?}
+A paper may report how common the mediator event is without the outcome table. The following guarantee uses only an upper limit on the event prevalence in \emph{each} arm, within the stratum analysed.
+\begin{thm}[Prevalence criterion]\label{prev}
+Suppose $F,G>1$, $0<p,s\le m<1$, and let $\kappa$ denote (\ref{lee}). For $0\le w\le1$ set
+{\small\[
+ L_m(w)=\max\left(0,\frac{w}{1-m}\left[1-\frac{Fm}{1+(F-1)w}\right]\right),\quad
+ U_m(w)=\min\left(1,\frac{w}{1-m}\left[1-\frac{m}{F-(F-1)w}\right]\right).
+\]}
+The sharp supremum of either multiplicative bias of Proposition \ref{worst} over these studies is
+\[
+     \max\left\{\kappa,\ \max_{0\le w\le1}\frac{1+(G-1)U_m(w)}{1+(G-1)L_m(w)}\right\}.
+\]
+Consequently substituting $F$ into $B(F,G)$ is uniformly valid exactly when both terms are at most $B(F,G)$. The first test reduces to $F(G-2\sqrt G)\le1$.
+\end{thm}
+\begin{proof}
+A ratio of two positive weighted sums is bounded by the largest ratio of corresponding terms, and either level can in turn dominate by sending the other level's constant risk to zero. For the specified event, the argument for (\ref{lee}) works without a cap on its complement; multiply all event probabilities in that construction by a common small positive constant to meet any prevalence limit, leaving the two conditional type distributions unchanged.
+
+For the complement, split the risk onto two values in ratio $G$ by adding a type label, as in §\ref{strict}, and write $w$ for the population share at the high value. In an arm with event probability $z$, let $v$ be the joint probability of high type and event. The ratio cap on the event probabilities within and outside that type, and the unit upper bounds, give exactly
+\[
+ \max\{w+z-1,\ wz/(F-(F-1)w)\}\le v\le
+ \min\{w,\ wFz/(1+(F-1)w)\},
+\]
+taking the two probabilities to be $v/w$ and $(z-v)/(1-w)$, with endpoints by continuity. The high share among non-events is $(w-v)/(1-z)$, which ranges from $L_z(w)$ to $U_z(w)$. These limits decrease and increase respectively with $z$, by differentiation. Use $z=m$ in each arm and opposite extremes on the same high set; this attains both required shares together. The last algebraic test follows by clearing denominators, cancelling the positive factor $(F-1)(G-1)$ and comparing $FG$ with $1+2F\sqrt G$.
+\end{proof}
+
+\lead{Operational consequence}At $F=G=2$ the largest safe $m$ lies between 0.55204558 and 0.55204560. So if the capped mediator event has prevalence at most 55\% in both arms, the factor $4/3$ is guaranteed; at 56\% the guarantee fails for some tables. The cut-offs for equal caps 1.6, 2.47 and 3 are approximately 0.58278, 0.52414 and 0.49707. At five the first test fails even for arbitrarily rare events. An unsafe class does not decide an individual study: use Theorem \ref{proxythm} with its actual counts.
+
+\lead{Why the cut-offs are rigorous}For class-wide validity use the test on $\kappa$ and check that
+\[
+ B(F,G)\{1+(G-1)L_m(w)\}-\{1+(G-1)U_m(w)\}\ge0 .
+\]
+Multiply by $(1-m)(1+(F-1)w)(F-(F-1)w)$. On each interval of $[0,1]$ separated by $(Fm-1)/(F-1)$ and $F(1-m)/(F-1)$ the result is a polynomial of degree at most three. The program \texttt{prevalence.py} checks its sign by exact subdivision: negative values at rational points certify failure, and nonnegative coefficients in the cubic Bernstein basis on a subinterval certify nonnegativity there. An unresolved contact would stop the program without a verdict; all reported brackets passed, and accepted and rejected limits differ by $2^{-32}$ before decimal rounding. As a separate check at $F=G=2$, on the branch where neither limit is clipped the polynomial multiplied by three is $-w^3+12mw^2+(3-14m)w+2-2m$. At the critical interior minimum it has a double root; its discriminant divided by $4m$ is $10512m^3-10736m^2+3897m-648$, whose zero near $0.55204558949$ gives contact at $w\simeq0.391632$, inside that branch.
+
+\lead{What the rule tells a reader}In the school data the prevalence of intention is $63/371$ in controls and $54/493$ under treatment, both below the safety limit for caps 1.6, so the approximation provides valid, possibly conservative, limits for \emph{that} event across this class. Its complement has prevalences $308/371$ and $439/493$, above the limit; the positive witnesses of §\ref{witness} show an actual failure there. There is no coding contradiction: the same numeric cap on a different event is a different constraint.
+
+\lead{A scale check}Smith and VanderWeele [3, p.\ 837] illustrate their proposal with the mediated association of fertility treatment with preterm birth through multiple gestation, using 1.55 and obtaining about 2.47. The primary study [12, Table 3] labels 1.55 an adjusted mediated \emph{odds} ratio. Treating it as a risk ratio needs an approximation: for two risks with odds ratio $\omega$ and denominator risk $r$, the risk ratio is $\omega/(1-r+\omega r)$, and the pooled outcome fraction does not give the needed stratum-specific denominator risk. Even with the scale resolved, at caps 2.47 the prevalence test would certify the plug-in only if multiple gestation were at most 52.4\% in both arms in every relevant stratum, which reported marginal frequencies cannot establish. We draw no revised conclusion about fertility treatment.
+
+\sub{If the only information is one reported risk ratio}
+The mediational E-value in [3] uses a single number. Does the worst-case bias of Proposition \ref{worst} still apply if the \emph{reported} ratio is fixed and the \emph{true} effect must be exactly zero? For an indirect effect this is a real constraint, since $p_{11}$ and $\theta$ involve the same treated risks.
+
+\begin{cor}\label{ratio}
+Fix a single positive finite standardised risk ratio $R\ne1$, either $\oi/p_{00}$ for the direct comparison or $p_{11}/\oi$ for the indirect one, and put $r=\max(R,1/R)$. Over all tables with that report, the infimum common cap $L=F=G$ admitting the corresponding true null is
+\[
+ \begin{array}{ll}
+ r & \text{when only one mediator event is capped},\\[2mm]
+ \displaystyle\left(\frac{1+\sqrt r+\sqrt{(1+\sqrt r)^2-4}}{2}\right)^2 & \text{when both events are capped}.
+ \end{array}
+\]
+These infima are unchanged if all cells must be strictly positive; with positive cells they are not attained, but an exact null is attainable at every strictly larger common cap. Neither formula uses $D$.
+\end{cor}
+\begin{proof}
+Set $t=R$ for indirect and $t=1/R$ for direct; the null requires $\theta/\oi=t$. Necessity follows from Proposition \ref{worst}. When both events are capped, the square root of (\ref{lee}) at equal caps is $\sqrt L-1+1/\sqrt L$, strictly increasing above one; inverting gives the second expression.
+
+For sufficiency fix a common cap strictly above the stated infimum. Give the complementary mediator category $N$ treated risks $c_0,Lc_0$ on two types, with $0<c_0<1/L$. Choose the high-risk type shares $\alpha,\beta$ conditional on $N$ in control and treatment so that the corresponding means $u,v$ have $u/v$ strictly beyond $t$ in the direction away from one. For the one-event case take $\alpha,\beta$ near opposite extremes. For two events use $\beta=1/(1+L\sqrt L)$ and odds of $\alpha$ equal to $L^2$ times the odds of $\beta$, swapping them when $t<1$; this attains the ratio in (\ref{lee}) or its reciprocal. Set the common population odds to the geometric mean of the two odds.
+
+Let $a$ be a small positive control share for $N$ and give the named event constant risk
+\[
+ c=\frac{a(u-tv)}{(t-1)(1-a)}>0.
+\]
+Then $\theta=c+a(u-c)=t[c+a(v-c)]=t\oi$. For the indirect null choose treated share $b=a(u-c)/(v-c)$ for $N$, giving $p_{11}=\theta$. For the direct null choose $b=a$ and set $p_{00}=\theta$; for the indirect case the control risk is free. As $a\to0$, $b$ and $c$ tend to zero. By Bayes' rule the type-specific probabilities of $N$ are positive and arbitrarily small; their spread in the two-event case is $L$ in each arm by the odds choice, and the named event probabilities tend uniformly to one. Choose $a$ small enough and draw the variables as in §\ref{sharpsec}, giving positive cells and the required exact null.
+\end{proof}
+
+\lead{Effect of withholding the table}The school direct ratio alone gives $r=1.27362$. The one-event threshold is then $1.27362$, the plug-in value is $1.86395$, and the two-event threshold is $2.04068$. Restoring the table raises the one-event threshold to about $1.456$ or $2.491$ depending on the event. The corollary concerns a worst case over tables; the limiting construction uses rare categories and says nothing about how often such studies occur.
+
+\sect{Reading the assumptions of [2] literally}\label{literal}
+Equation (2) of [2] states $\{M_0,M_1\}\perp\{Y_0,Y_1,Y_{00},Y_{01},Y_{10},Y_{11}\}\mid U$: the natural outcomes $Y_0,Y_1$ themselves sit in the outcome vector of (\ref{indep}), alongside all the $Y_{ai}$. These extra variables matter. By composition $Y_a=Y_{ai}$ on $\{M_a=i\}$, so independence of the \emph{joint} outcome vector from $M_a$ given $U$ implies
+\[
+                Y_a=Y_{ai}\ \text{a.s. given } U
+                \quad\text{wherever }\PP(M_a=i\mid U)>0.
+\]
+With strict treated positivity this forces $\theta=p_{11}$, and the same follows under any finite $H$, because $x_i>0$ then implies $y_i>0$. The implication can fail with only a forward cap and structural zeros. In [2], equation (2) is presented as an implication of a nonparametric structural equation model on its causal diagram (its Figure 1), with $U$ the whole set of common causes of $M$ and $Y$. With independent errors, that diagram yields (\ref{indep}), which omits the natural outcomes; we treat (\ref{indep}) as the intended formulation. Under the literal reading with positivity the identified set collapses to a point, so non-sharpness there is immediate; the point of the next example is that a single positive population satisfies even the literal assumptions while defeating the published inequalities.
+
+\sub{A compatible positive population}
+Use the cholesterol table in [2, Table 5] (the trial [8], with cholesterol dichotomised at 280 mg/dl as in [7]), with absence of coronary disease as success. In the order high and low cholesterol, the control and treatment counts are
+\[
+     (669/751,\ 1081/1167),\qquad (332/365,\ 1426/1523).
+\]
+Let $U$ indicate a low-response type. The treated risks given $U=0,1$ are $R=49/50$ and $R/2$ regardless of mediator. Set treated type proportions $w_i=2(1-q_i/R)$ within each level, $p=\sum b_i w_i$, and control type proportions $h_1=w_1/2$, $h_0=(p-a_1 h_1)/a_0$, using labels $0,1$. These are $(w_0,w_1)\simeq(.14370,.08916)$ and $(h_0,h_1)\simeq(.18537,.04458)$. Both arms give the same $p$, and Bayes' rule supplies strictly positive mediator laws. Solve the two control equations $r+h_i\Delta=q_{0i}$ for the control risks, giving $r\simeq.93755$ and $r+\Delta\simeq.68543$. Use the same response draw across mediator levels in each arm. This satisfies the literal independence, with exact maxima $D=G=2$ and $H=h_0/w_0\simeq1.28998$. At those directional specifications [2] gives a lower bound .694385 and upper bound 1, whereas even the broader model (\ref{indep}) forces .824184 and .982521, each side separately.
+
+\lead{Thresholds for the illustration}The printed proportions give $p_{00}=.912409$, $\oi=.925847$, $p_{11}=.931144$. At the two null crossings the simple terms of [2] are active, and substituting $\oi/p_{00}$ and $p_{11}/\oi$ into $B+\sqrt{B(B-1)}$ gives equal-cap thresholds 1.13698 and 1.08157. The sharp directional thresholds are 1.15131 and 1.08269. The table's arm sizes (1918 placebo, 1888 treatment, as stated in [2]) differ from those of the trial report [8], and [2] and [7] place the mediator at one year after randomisation while follow-up averaged 7.4 years [8]. We use the table only as an arithmetic benchmark.
+
+\sect{One population for a whole survival curve}\label{survsec}
+\sw\ [2] also raise contrasts of survival probabilities. Optimising a binary outcome separately at each follow-up time need not give curves that one population can produce jointly. The following result shows that here it does.
+
+\begin{thm}[Simultaneous survival limits]\label{surv}
+Keep a finite mediator and the directional caps fixed. Replace $Y_{ai}$ by a nonnegative event time, with the same controlled independence. Suppose the conditional treated survival curves $q_i(s)$ are known and the ratio restrictions (\ref{caps}) hold for controlled survival probabilities at every time $s$ with the same finite $G$ and time-specific anchors. Under the structural convention, the pointwise upper envelope from Theorem \ref{main} is attained at all times by one law, and the lower envelope by another. Integrating either envelope to a finite horizon gives the corresponding sharp restricted mean survival time. Under strict mediator positivity (with the $q_i=1$ convention of §\ref{strict}) the envelopes are pointwise limits of a single sequence of laws, and the restricted means are their limits.
+\end{thm}
+\begin{proof}
+The mediator construction does not depend on the outcome. We show for each level that an optimiser $z(q)$ can be chosen continuous and coordinatewise nondecreasing for $0\le q\le1$ under the structural convention.
+
+Ignore at first the cap $Gt\le1$, retaining $t\le z_j\le Gt$. At mean one, let $t_*$ be an optimal anchor in $[1/G,1]$ for this relaxed problem. At mean $q$, homogeneity gives the relaxed optimum at $qt_*$. At fixed mean the upper value as a function of $t$ is concave, by mixing feasible risks at two anchors, and the lower value is convex. Hence when $qt_*$ exceeds $1/G$, the nearest feasible anchor $1/G$ is optimal for the constrained problem, using the equivalent choice of anchors in §\ref{constr}.
+
+Apply the same greedy order with deterministic tie-breaking for all $q$. Up to the change of anchor all risks scale proportionally with $q$; thereafter the baseline is constant and the budget increases, so each risk is continuous and nondecreasing. Entries with $Y_j=0$ follow their favourable endpoint. This proves the claim, including continuity at the change. At a level absent on a latent type use the chosen anchor.
+
+Composing these maps with the right-continuous nonincreasing $q_i(s)$ gives valid conditional survival curves, tending to zero when the observed curves do. Use conditional quantiles and independent uniforms to realise them. At time zero an atom is allowed. For strictly positive times and structural mediator zeros, $q_i(0)=1$. On treated-absent entries only, replace $z_j(s)$ by $\max\{z_j(s),(1-s/\epsilon)_+\max_k z_k(s)\}$ within the level, including absent types. This gives one at zero, stays within the risk range, preserves monotonicity and calibration, and recovers the optimum from $\epsilon$ onwards. So for positive times take a limit and fix survival at zero to one. Integration follows from the tail formula.
+
+For strict positivity, smooth both mediator vectors as in §\ref{strict}. In each level extend the ordered path of risk vectors $z(q)$ from $z(1)$ linearly up to the all-ones vector, omitting a constant segment. The new treated conditional average along the path is continuous and increases strictly from zero to one, since every type now has positive conditional weight and the original mean was strictly increasing before the extension. Invert this average at each $q_i(s)$. The resulting paths are valid and calibrated. At any $q<1$ the chosen vector converges to $z(q)$ as smoothing vanishes, by continuity and strict increase of the original mean up to one; at $q=1$ it is all ones. Bounded convergence gives convergence of restricted means.
+\end{proof}
+This result does not require rare events. It assumes identified survival curves and does not repair informative censoring. Time-varying caps would need a new compatibility check.
+
+\sect{A mediator with continuous and discrete parts}\label{gensec}
+\begin{prop}[Dominated kernels]\label{general}
+Let the mediator take values in a standard Borel space with equivalent observed arm laws $a,b$. Suppose its conditional arm laws given $U$ have jointly measurable densities $x,y$ with respect to $\nu=(a+b)/2$, and use the same letters $a,b$ for the marginal densities. Assume a measurable controlled risk kernel, the analogue of (\ref{obs})--(\ref{target}) under integration, and (\ref{caps}) almost everywhere with measurable anchors. Under the structural convention use (\ref{rays}) pointwise, integrate the total positive imbalance to get $T$, and apply the correction (\ref{diag}) at atoms only, using their actual masses. The integrals of the level limits are sharp. No correction is needed for an atomless mediator.
+\end{prop}
+\begin{proof}
+At each atom the necessity proof is unchanged: the excess that can be matched outside that atom is bounded by the total opposite excess outside it, conditionally and then in expectation. Off the atoms the two-ray decomposition alone gives the outer bounds by averaging at each mediator value. Greedy choices are measurable by finite comparisons with a fixed tie rule.
+
+For sufficiency first remove the forced neutral mass. Let $P',N'$ be the residual positive and negative imbalance measures, with common mass $T'$. If $T'>0$, partition the space into finitely many cells of $(P'+N')$-mass at most $T'$ each. Such a partition exists because every atom has mass at most $T'$: isolate atoms of mass greater than $T'/2$, divide the nonatomic part into pieces of mass at most $T'/2$, and group remaining pieces greedily, closing a group once it exceeds $T'/2$. Only finitely many groups result, and a countable tail of total mass at most $T'/2$ can stay together.
+
+Apply the no-diagonal transport argument to these cells. For a flow $e$ from cell $I$ to a different cell $J$, take the fraction $e/P'(I)$ of all positive ray pairs in $I$ and $e/N'(J)$ of all negative ray pairs in $J$ (positive and negative refer to $Y-X$). Each flow gives a block with equal total arm mass and disjoint source and destination supports. If both rays at one location have the same sign, subdivide this block by ray labels on each side, pairing the two lists of imbalance masses by their normalised product, so that each resulting block has at most one ray per location. Put the neutral pair measures into separate blocks by label. If $T'=0$ only neutral blocks are needed.
+
+Normalising the blocks yields the conditional mediator densities. Assign the corresponding measurable risks to each type at each location, using the anchor off its support. A common uniform independent of the mediator realises the entire controlled binary response function by thresholding. This verifies the prescribed kernel and the target, and interpolation gives the interval.
+\end{proof}
+This extension excludes singular conditional laws, such as a continuous mediator determined exactly by $U$. The kernel assumption makes explicit the evaluation of a response at a random mediator value. The result concerns population identification; estimating a conditional density or curve from sparse data is a separate task.
+
+\sect{How many people would have to move the other way?}\label{movesec}
+One objection to the school witnesses is substantive: they let a preventive programme induce intention in some pupils while reducing intention overall. We can measure how much such reversal a null effect would require.
+
+\begin{thm}[Caps on individual transitions]\label{moves}
+In Theorem \ref{main}, additionally require $\PP(M_0=i,M_1\ne i)\le e_i$ for each level, as population fractions. The restrictions are feasible exactly when $e_i\ge (a_i-b_i)_+$ for all $i$, for $0\le e_i\le1$. In the two-ray construction first remove
+\[
+ R_i=(N_i-e_i)_+,\qquad
+ \bar P_i=P_i-R_i,\quad \bar N_i=N_i-R_i,\quad \bar T=T-\sum_i R_i ,
+\]
+use the original pairs, and change the amount pooled in each level to $R_i+(\bar P_i+\bar N_i-\bar T)_+$. Then (\ref{lp}) gives both sharp endpoints, still in linear arithmetic time.
+\end{thm}
+\begin{proof}
+Any coupling has exit probability from level $i$ at least $\E(x_i-y_i)_+\ge(a_i-b_i)_+$. The margin condition ensures $R_i\le\min(P_i,N_i)$. At each latent type, before matching across levels, pair as much of each level's two opposite imbalances as possible; the remaining negative imbalance in that level is $(x_i-y_i)_+$. So at least $R_i$ of the original negative imbalance must have been paired locally after integration. Reserve exactly that much, thinning if necessary, and apply the diagonal argument of §\ref{sharpsec} to the barred totals on the remaining pieces. The reserved and subsequently forced neutral pieces have the same slope and can be averaged. This proves necessity.
+
+For sufficiency use the off-diagonal blocks of §\ref{sharpsec} after both removals. Within each type couple $M_0,M_1$ by keeping $\min(x_i,y_i)$ in place at each level and matching the excesses to deficits, with randomness independent of the controlled outcomes. After averaging, the exits equal the residual negative imbalances, each at most $e_i$. The construction also works when a cap in (\ref{caps}) is one, using the constant vectors $a,b$ and the same coupling. Smoothing towards $(a,b)$ preserves the exit budgets by convexity with this coupling.
+\end{proof}
+\lead{Application}Let $e$ bound the fraction who would report no intention under control but intention under the programme. The net change in the other direction is $0.060278$. With $G=1.6$ alone, omitting $D,H$ and $F$, the sharp interval at $e=0$ is $[0.159925,0.197867]$ and at $e=.05$ it is $[0.147058,0.216376]$. The smallest $e$ permitting a direct null lies in $[.06977642,.06977644]$, and for an indirect null in $[.04603225,.04603227]$. These are sharp in this model and necessary under the extra event cap. A cap of 4\% on reverse movers would exclude either null at these proportions under $G=1.6$. Kwon and Roth [11] allow departures from monotonicity when testing full mediation for every individual; here we bound average natural effects jointly with sensitivity ratios.
+
+\sub{Joint caps on the event ratio and on movement}
+Does a small allowance for reversal still explain the observed effects when both $F$ and $G$ apply? The following sufficient conditions give a closed formula that covers the school data near both decisions.
+
+\begin{thm}[Event and transition caps]\label{joint}
+Use §\ref{proxy} with $0<p<s<1$, $F,G>1$ and treated risks $0<q_E,q_N\le 1/G$ for the event and its complement. Bound the population probability of moving from $E$ under control to its complement under treatment by $e\ge0$. Write $\delta=s-p$, $k=G-1$, $\eta=\delta+e$, and put
+\[
+ X(v)=\frac{Fp}{F-(F-1)v},\qquad Y(v)=\frac{s-v}{1-v},\qquad C(v)=v(1-X(v)/F).
+\]
+Suppose $ke\le \delta$ and the first root $v_*$ of $C(v)=\eta$ in $(0,s)$ exists. Require
+\[
+ X(v_*)\le 1,\quad Y(v_*)\ge1/F,\quad C'(v_*)\ge
+ \max\left\{\frac{G\delta-k\eta}{Gs-kv_*},\frac{\delta+k\eta}{s+kv_*}\right\}.
+\]
+Then the sharp lower and upper limits for $\theta-p_{11}$ are, respectively,
+\[
+ -s q_E\frac{\delta+k\eta}{s+kv_*} + q_N\frac{\delta-ke}{G},
+ \qquad
+ -s q_E\frac{G\delta-k\eta}{Gs-kv_*} + q_N(\delta+k\eta).
+\]
+\end{thm}
+\begin{proof}
+The difference equals $\E[(x-y)r_E]+\E[(y-x)r_N]$. The positive and negative parts of $y-x$ have means at most $\eta$ and $e$. For $t\le r_N\le Gt$ the second term lies between $t(\delta-ke)$ and $t(\delta+k\eta)$; since $q_N/G\le t\le q_N$ and $ke\le \delta$, this gives the stated complement terms.
+
+Split $r_E$ onto its two endpoints. Let $A$ be the high group for minimising and the low group for maximising. Set $v=\E(y1_A)$ and $H_A=\E[(y-x)1_A]$, so $H_A\le \eta$. For $w=\PP(A)\ge v$, comparing the two group means of $x$ under the cap $F$ gives $\E(x1_A)\ge wp/[F-(F-1)w]\ge vp/[F-(F-1)v]$, hence $H_A\le C(v)$. By calibration, the first term divided by $s q_E$ is $-(\delta+kH_A)/(s+kv)$ for the minimum and $-(G\delta-kH_A)/(Gs-kv)$ for the maximum, and both favour the largest $H_A$. For $v\ge v_*$ use $H_A\le \eta$ and $G\delta-k\eta\ge0$. For $v<v_*$ use $H_A\le \eta+C'(v_*)(v-v_*)$ by concavity; cross-multiplication gives the two slope tests, so neither ratio improves on $v_*,\eta$.
+
+Take mass $v_*$ at $(x,y)=(X(v_*)/F,1)$ and the rest at $(X(v_*),Y(v_*))$. This gives both marginals and $H_A=\eta$ on the first type, and the second type contributes reverse movement $e$ under maximal coupling. Choose the calibrated event endpoints as above. For the complement give the second type risk $q_N$ and the first $q_N/G$ or $Gq_N$ respectively, which are legal by hypothesis. Interpolate on the same types. Strict positivity gives the same closure by smoothing as in §\ref{strict} and convexity of the exit cost.
+\end{proof}
+
+\sub{Which counterfactual changes matter in the school example?}
+With $E$ = \emph{no intention to smoke}, reverse movement means that a pupil would report no intention under control but intention under the programme. The denominator is the whole population. Although fewer pupils report intention in the programme arm, some could move the opposite way, and the observed margins cannot tell us how many.
+
+Take $F=G=1.6$ as in §\ref{witness}. Theorem \ref{joint} applies for all $0\le e\le .08$: $C(.35)>.14095>\delta+.08$, $X(.35)<.956$, $Y(.35)>.831$ and $C'(.35)>.312$, while both required slopes are below $.163$. Monotonicity of $X,Y,C'$ on this interval and the signs at its ends prove the premises; \texttt{joint.py} verifies them in rational arithmetic.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Maximum reversing & Lower $\theta$ & Upper $\theta$ & Direct null & Indirect null \\\midrule
+0\% & .160332 & .197745 & excluded & excluded\\
+4\% & .150469 & .212525 & excluded & excluded\\
+5\% & .148043 & .216239 & excluded & admitted\\
+7\% & .143245 & .223695 & excluded & admitted\\
+8\% & .140874 & .227439 & admitted & admitted\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each entry refers to a separate possible population, and we compare unrounded bounds with $83/371$ and $73/493$. At 5\% the lower limit is below the treated risk by only 0.003 percentage points; at 7\% the upper limit misses the control risk by about 0.0024 percentage points. These are exact mathematical comparisons with almost no empirical separation, and they should not be read as findings about the programme.
+
+\lead{Minimum reversal}The smallest admissible $e$ for the direct null lies between $0.07006486455$ and $0.07006486456$, and for the indirect null between $0.04987666119$ and $0.04987666120$. For each rational trial value of $e$, bisect on the increasing part of $C$ to enclose $v_*$, and substitute both ends with the correct ordering to enclose the two limits. Feasible sets are nested in $e$, so a second bisection certifies either threshold; the exact fractions in \texttt{results/joint.csv} bracket both comparisons. Under strict positivity read these as infima. Note that these thresholds (with the event cap) differ from those of the previous application (without it).
+
+These thresholds quantify an assumption that an analyst can discuss with investigators. A convincing argument that fewer than about 4\% of pupils could move this way would exclude either null under the stated caps and proportions. A belief that the programme lowers intention \emph{on average} adds no such restriction, and a study that measures intention once per pupil cannot observe both potential answers. Theorem \ref{joint} gives sufficient conditions for this particular formula; outside them the two separate analyses still give necessary constraints, whose intersection need not be sharp.
+
+\sect{Practical guidance}\label{practice}
+\plainbox{For the applied analyst}{%
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \textbf{Decide which ratio your subject-matter judgement bounds.} If it concerns how an unmeasured factor differs between arms within a mediator group, use the directional caps $D$ or $H$ and Theorem~\ref{main}, and name the direction. If it concerns how the factor changes the probability of one mediator event, name the event and use Theorem~\ref{proxythm}. A result about one parameter does not justify substituting the other.
+\item \textbf{Check whether the classical bound is already exact} with Corollary~\ref{exact}. For a binary mediator it essentially never is, so compute the sharp bound.
+\item \textbf{Report} the mediator proportions by arm, the treated conditional risks and the arm risks within strata (or the standardisation code), so that readers can recompute sharp intervals.
+\item \textbf{Report the smallest caps} at which each null enters the interval, not only a verdict at one cap.
+\item \textbf{Separate identification from estimation.} The bounds use population proportions. Add an uncertainty analysis suited to the design, and do not report a verdict that turns on a few observations as a finding.
+\item \textbf{Reaching a null establishes logical possibility only.} Witness populations show what is compatible with the data, not what is likely.
+\end{enumerate}
+The accompanying offline calculator (\texttt{mediation-calculator.html}) implements the directional and event models and the movement restriction for aggregate counts.}
+
+\sect{Limitations}\label{limits}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{No sampling error.} All empirical calculations concern identification at the reported proportions. Several school decisions turn on a few pupils or on margins of thousandths of a percentage point. A cluster bootstrap of the sharp endpoints, or an inferential method for partially identified parameters, would be needed for any substantive claim; we have not done this.
+\item \textbf{The common-population premise holds in distribution.} Randomisation equalises the law of $U$ across arms in expectation. With four schools per arm and complete-case data, chance imbalance and selective missingness can break it in the analysed sample. Outside randomised or treatment-unconfounded designs the premise needs separate justification.
+\item \textbf{Choice of caps.} The bounds do not say which caps are plausible. Benchmarking against measured covariates is a separate task.
+\item \textbf{Scope.} Baseline confounding only; no exposure-induced mediator--outcome confounder. Binary outcomes (and survival in §\ref{survsec}); general mediators only under dominated kernels.
+\item \textbf{Comparisons with [2].} Our values for the bounds of [2] come from our transcription of its Theorems 2 and 4 (function \texttt{published}). For both printed tables at equal caps 1.1, 1.5 and 2, the transcribed bounds coincide exactly with the simple Ding--VanderWeele terms $\min\{1,\oi B\}$ and $\oi/B$ (\texttt{independent/check\_published.py}), so the numerical comparisons quoted here do not depend on the extra terms of [2].
+\item \textbf{Prior art.} The search for prior results was targeted, not systematic. We claim no priority beyond the specific statements listed in §\ref{claims}.
+\item \textbf{Verification.} Proofs are written and checked internally, with exact and independent numerical checks; they are not formalised in a proof assistant and have not been peer reviewed.
+\end{itemize}
+
+\sect{Plain-English summary}\label{summary}
+When a programme changes an outcome, researchers often want to know how much of the change runs through a particular intermediate step. That question can be distorted by unmeasured factors that influence both the intermediate step and the outcome. Sensitivity bounds answer: if such factors were at most this strong, what range of answers would still fit the data?
+
+Existing bounds for this question look at each group of the intermediate variable separately. That can silently assume that the two arms of a randomised trial contain different populations, which randomisation forbids. This paper computes the bounds that keep one population for both arms. They are as narrow as the data and the stated strengths allow, they are quick to compute, and we give a simple test of when the older bounds are already as good. For a yes/no intermediate variable the older bounds are almost always too wide.
+
+The paper also examines a popular shortcut, the mediational E-value. It shows exactly when the shortcut can be trusted, how badly it can fail in the worst case, and how to replace it by an exact calculation when the study's counts are available. In a published school smoking study, two different hidden-factor stories each fit every reported count: in one, the programme has no direct effect; in the other, none of its effect runs through intention to smoke. The shortcut wrongly rules both out. These are statements about what the published numbers allow, not about the programme itself.
+
+\newpage
+\sect{References}
+{\small
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\renewcommand{\labelenumi}{[\theenumi]}
+\item Ding, P., \& VanderWeele, T. J. (2016). Sharp sensitivity bounds for mediation under unmeasured mediator--outcome confounding. \emph{Biometrika, 103}(2), 483--490. \url{https://doi.org/10.1093/biomet/asw012}
+\item Sjölander, A., \& Waernbaum, I. (2024). Improved sensitivity bounds for mediation under unmeasured mediator--outcome confounding. \emph{Journal of Causal Inference, 12}(1), 20230070. \url{https://doi.org/10.1515/jci-2023-0070}
+\item Smith, L. H., \& VanderWeele, T. J. (2019). Mediational E-values: Approximate sensitivity analysis for unmeasured mediator--outcome confounding. \emph{Epidemiology, 30}(6), 835--837. \url{https://doi.org/10.1097/EDE.0000000000001064}
+\item Lee, H., Cashin, A. G., Lamb, S. E., et al. (2021). A guideline for reporting mediation analyses of randomized trials and observational studies: The AGReMA statement. \emph{JAMA, 326}(11), 1045--1056. \url{https://doi.org/10.1001/jama.2021.14075}
+\item Rijnhart, J. J. M., Valente, M. J., Smyth, H. L., \& MacKinnon, D. P. (2023). Statistical mediation analysis for models with a binary mediator and a binary outcome: The differences between causal and traditional mediation analysis. \emph{Prevention Science, 24}(3), 408--418. \url{https://doi.org/10.1007/s11121-021-01308-6}
+\item Ding, P., \& VanderWeele, T. J. (2016). Sensitivity analysis without assumptions. \emph{Epidemiology, 27}(3), 368--377. \url{https://doi.org/10.1097/EDE.0000000000000457}
+\item Cai, Z., Kuroki, M., Pearl, J., \& Tian, J. (2008). Bounds on direct effects in the presence of confounded intermediate variables. \emph{Biometrics, 64}(3), 695--701. \url{https://doi.org/10.1111/j.1541-0420.2007.00949.x}
+\item Lipid Research Clinics Program. (1984). The Lipid Research Clinics Coronary Primary Prevention Trial results. I. Reduction in incidence of coronary heart disease. \emph{JAMA, 251}(3), 351--364. \url{https://doi.org/10.1001/jama.1984.03340270029025}
+\item Frauen, D., Melnychuk, V., \& Feuerriegel, S. (2023). Sharp bounds for generalized causal sensitivity analysis. \emph{Advances in Neural Information Processing Systems 36} (NeurIPS 2023). \url{https://arxiv.org/abs/2305.16988}
+\item Ohnishi, Y., \& Li, F. (2026). Sensitivity analysis for causal mediation: Bridge score, sharp sensitivity bounds, and calibration. \emph{arXiv:2605.18724}. \url{https://arxiv.org/abs/2605.18724}
+\item Kwon, S., \& Roth, J. (2026). Testing mechanisms (version 3). \emph{arXiv:2404.11739}. \url{https://arxiv.org/abs/2404.11739v3}
+\item Oberg, A. S., VanderWeele, T. J., Almqvist, C., \& Hernandez-Diaz, S. (2018). Pregnancy complications following fertility treatment---disentangling the role of multiple gestation. \emph{International Journal of Epidemiology, 47}(4), 1333--1342. \url{https://doi.org/10.1093/ije/dyy103}
+\item Sjölander, A. (2020). A note on a sensitivity analysis for unmeasured confounding, and the related E-value. \emph{Journal of Causal Inference, 8}(1), 229--248. \url{https://doi.org/10.1515/jci-2020-0012}
+\item Robins, J. M., \& Greenland, S. (1992). Identifiability and exchangeability for direct and indirect effects. \emph{Epidemiology, 3}(2), 143--155. \url{https://doi.org/10.1097/00001648-199203000-00013}
+\item Pearl, J. (2001). Direct and indirect effects. In \emph{Proceedings of the Seventeenth Conference on Uncertainty in Artificial Intelligence}, 411--420. \url{https://arxiv.org/abs/1301.2300}
+\item VanderWeele, T. J. (2010). Bias formulas for sensitivity analysis for direct and indirect effects. \emph{Epidemiology, 21}(4), 540--551. \url{https://doi.org/10.1097/EDE.0b013e3181df191c}
+\item Imai, K., Keele, L., \& Yamamoto, T. (2010). Identification, inference and sensitivity analysis for causal mediation effects. \emph{Statistical Science, 25}(1), 51--71. \url{https://doi.org/10.1214/10-STS321}
+\item Dorn, J., \& Guo, K. (2023). Sharp sensitivity analysis for inverse propensity weighting via quantile balancing. \emph{Journal of the American Statistical Association, 118}(544), 2645--2657. \url{https://doi.org/10.1080/01621459.2022.2069572}
+\item Sjölander, A. (2009). Bounds on natural direct effects in the presence of confounded intermediate variables. \emph{Statistics in Medicine, 28}(4), 558--571. \url{https://doi.org/10.1002/sim.3493}
+\item Kaufman, S., Kaufman, J. S., \& MacLehose, R. F. (2009). Analytic bounds on causal risk differences in directed acyclic graphs involving three observed binary variables. \emph{Journal of Statistical Planning and Inference, 139}(10), 3473--3487. \url{https://doi.org/10.1016/j.jspi.2009.03.024}
+\item Miles, C. H., Kanki, P., Meloni, S., \& Tchetgen Tchetgen, E. J. (2017). On partial identification of the natural indirect effect. \emph{Journal of Causal Inference, 5}(2), 20160004. \url{https://doi.org/10.1515/jci-2016-0004}
+\item Tchetgen Tchetgen, E. J., \& Shpitser, I. (2012). Semiparametric theory for causal mediation analysis: Efficiency bounds, multiple robustness and sensitivity analysis. \emph{Annals of Statistics, 40}(3), 1816--1845. \url{https://doi.org/10.1214/12-AOS990}
+\item Gale, D. (1957). A theorem on flows in networks. \emph{Pacific Journal of Mathematics, 7}(2), 1073--1082. \url{https://doi.org/10.2140/pjm.1957.7.1073}
+\item Lee, W.-C. (2011). Bounding the bias of unmeasured factors with confounding and effect-modifying potentials. \emph{Statistics in Medicine, 30}(9), 1007--1017. \url{https://doi.org/10.1002/sim.4151}
+\item VanderWeele, T. J., \& Ding, P. (2017). Sensitivity analysis in observational research: Introducing the E-value. \emph{Annals of Internal Medicine, 167}(4), 268--274. \url{https://doi.org/10.7326/M16-2607}
+\end{enumerate}}
+\end{document}
